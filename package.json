@@ -1,0 +1,48 @@
+{
+  "name": "yt-studio-standalone",
+  "version": "1.0.0",
+  "description": "Antigravity Standalone YouTube Production Studio (Zero n8n / Local Remotion + Google Drive)",
+  "repository": {},
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/tailwind-v4": "4.0.549",
+    "dotenv": "^18.0.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "tailwindcss": "4.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.549",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc",
+    "tts:smoke": ".venv\\Scripts\\python.exe scripts/tts_and_align.py --smoke-test",
+    "tts": ".venv\\Scripts\\python.exe scripts/tts_and_align.py --spec episode/spec.json --update-spec",
+    "broll": "node scripts/fetch_broll.mjs --spec episode/spec.json --update-spec",
+    "render:pack": "node scripts/render_episode.mjs",
+    "render:smoke": "node scripts/render_episode.mjs --smoke-test",
+    "drive:check": "node scripts/upload_to_drive.mjs --check-root",
+    "drive:upload": "node scripts/upload_to_drive.mjs --spec episode/spec.json"
+  },
+  "allowScripts": {
+    "esbuild": false
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

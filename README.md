@@ -1,0 +1,165 @@
+# Antigravity Standalone YouTube Production Studio
+
+A **100% standalone, `$0/month`, local-first YouTube Production Studio** powered by **Antigravity IDE**, **Remotion**, **Microsoft Edge Neural TTS (`edge-tts`)**, **Faster-Whisper**, and the **Google Drive CLI (`gdrive`)** — with **zero n8n**, **zero Docker**, and **zero paid video-rendering SaaS**.
+
+Give Antigravity any topic (or ask it to discover a high-outlier topic), and it runs a complete 6-stage pipeline locally:
+1. **Outlier Research & Benchmarking** (`episode/research_benchmark.md`)
+2. **Investigative Scripting & 3–4s Visual Beat Mapping** (`episode/spec.json`)
+3. **`$0` Neural Voiceover + Word-Level Timestamps** (`edge-tts` + `faster-whisper`)
+4. **Local Remotion Rendering** (`1920x1080` Long-Form + two `1080x1920` Companion Shorts + two `1280x720` Hybrid A/B Thumbnails)
+5. **SEO Metadata Pack** (`episode/metadata.md` — titles, chapters, tags, pinned comment, Shorts bridge hooks)
+6. **Google Drive Delivery** into `YouTube Content Factory/YYYY-MM-DD - [Video Title]`
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    T["Topic / Outlier Prompt"] --> S1["1. Research\n(Firecrawl / Search / Browser)\n-> research_benchmark.md"]
+    S1 --> S2["2. Script & Beats\n(Brand Voice + 3-4s Map)\n-> episode/spec.json"]
+    S2 --> S3["3. $0 Voice & Sync\n(edge-tts + faster-whisper)\n-> audio/*.mp3 + timestamps/*.json"]
+    S3 --> S4["4. Local Remotion Render\n(16:9 Long + 9:16 Shorts + A/B Stills)\n-> out/*.mp4 & *.png"]
+    S4 --> S5["5. SEO Pack\n-> episode/metadata.md"]
+    S5 --> S6["6. Drive Delivery\n(gdrive CLI)\n-> YouTube Content Factory/"]
+```
+
+### Included Remotion Compositions & Motion Graphics
+- **`LongFormVideo` (`1920x1080`, 30fps, H.264)** — Chapter lower-thirds, bottom retention bar, alternating B-roll & frosted liquid-glass data cards, kinetic word-level captions.
+- **`ShortClip1` & `ShortClip2` (`1080x1920`, 30fps, H.264)** — 3-second top hook banner, Shorts safe-zone layout (clear of bottom UI chrome), kinetic captions, and a final Related Video bridge CTA.
+- **`ThumbnailA` & `ThumbnailB` (`1280x720`, PNG)** — Hybrid A/B thumbnail stills supporting generated hero visuals (`public/assets/hero_*.png`) composited with razor-sharp 3-word hooks, dark slate gradients, and accent badges.
+- **Zero-API-Key Visual Fallback** — When `PEXELS_API_KEY` is blank, `fetch_broll.mjs` checks Wikimedia Commons public MP4s and gracefully falls back to a bespoke **Dark Graph-Paper** procedural canvas (`#030507`, dual cyan/emerald measured grid, `+` crosshair intersections, and an 8-second looping scanner sweep).
+
+---
+
+## Prerequisites
+
+Install the following local tools before starting:
+
+| Tool | Requirement | Notes |
+| :--- | :--- | :--- |
+| **Node.js** | v20.19+ / v22 LTS / v24+ | Includes `npm` and `npx` |
+| **Python 3.12** + **`uv`** | Python 3.12 recommended | Used for `edge-tts` and `faster-whisper` (`uv` manages the `.venv` cleanly) |
+| **FFmpeg & FFprobe** | On system `PATH` | Used for 16 kHz PCM audio decoding and media verification |
+| **`gdrive` CLI** *(optional)* | Authenticated Google Drive CLI | Required only for Stage 6 automatic Drive upload (built into Antigravity's Google Drive plugin) |
+| **Pexels API Key** *(optional)* | Free key from pexels.com/api | Leave blank in `.env` to use the zero-API-key Wikimedia / dark graph-paper fallback |
+
+---
+
+## Quickstart Installation
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/Skillodev/yt-studio-standalone.git
+cd yt-studio-standalone
+```
+
+### 2. Install Node.js & Remotion dependencies
+```bash
+npm install
+```
+
+### 3. Create the Python 3.12 virtual environment (`$0` TTS + Whisper)
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe edge-tts faster-whisper
+```
+*(On macOS/Linux, use `.venv/bin/python` instead of `.venv/Scripts/python.exe`.)*
+
+### 4. Configure environment & starter episode spec
+```bash
+cp .env.example .env
+cp episode/spec.example.json episode/spec.json
+```
+*(Optional: add your free `PEXELS_API_KEY` inside `.env`.)*
+
+### 5. Verify your local setup with a quick smoke test
+```bash
+# 1. Generate $0 neural voiceover + word-level timestamps for the starter episode
+npm run tts
+
+# 2. Render 2-second video previews + both 1280x720 thumbnail stills
+npm run render:smoke
+
+# 3. Preview interactively in Remotion Studio
+npm run dev
+```
+
+---
+
+## Customizing Your Channel
+
+Multi-channel support lives under `channels/`. To create your own channel brand:
+
+1. Duplicate `channels/channel-1-default/` into a new folder (e.g., `channels/my-tech-channel/`).
+2. Edit **`brand-voice.md`** to define your editorial persona, hook rules, pacing cadence, and banned clichés.
+3. Edit **`theme.json`** to customize:
+   - `voice.defaultVoice` (any Microsoft Edge Neural voice such as `en-US-AndrewNeural`, `en-GB-RyanNeural`, `en-US-AriaNeural`)
+   - `colors` (dark background, primary/secondary accents, borders)
+   - `typography` and `captions` chunk sizes
+   - `driveRootFolder` (defaults to `YouTube Content Factory`)
+4. Update `DEFAULT_CHANNEL` in `.env` and `meta.channelId` in `episode/spec.json`.
+
+---
+
+## Running Your First Episode
+
+### Option A: Single-Command Production in Antigravity IDE (Recommended)
+This repository ships with a reusable Agent Skill at [`.agents/skills/produce-youtube-pack/SKILL.md`](.agents/skills/produce-youtube-pack/SKILL.md) plus all 14 official Remotion Agent Skills.
+
+Open the workspace in **Antigravity IDE** and prompt:
+> *"Use `produce-youtube-pack` to produce a complete YouTube episode pack on [your topic]."*
+
+Antigravity will execute all 6 stages end-to-end and return your direct Google Drive folder URL containing:
+1. `long_form.mp4` (`1920x1080`)
+2. `short_1.mp4` (`1080x1920`)
+3. `short_2.mp4` (`1080x1920`)
+4. `thumbnail_A.png` (`1280x720`)
+5. `thumbnail_B.png` (`1280x720`)
+6. `metadata.md`
+7. `research_benchmark.md`
+
+### Option B: Manual CLI Commands
+```bash
+npm run tts           # Synthesize MP3s + word-level timestamps via edge-tts & faster-whisper
+npm run broll         # Fetch Pexels / Wikimedia B-roll (or assign dark graph-paper fallback)
+npm run dev           # Inspect and tweak timings live in Remotion Studio
+npm run render:pack   # Batch-render all 3 MP4s + 2 PNG thumbnails into out/
+npm run drive:upload  # Upload the 7-file pack to Google Drive
+```
+
+---
+
+## Project Structure
+
+```text
+yt-studio-standalone/
+├── .agents/skills/
+│   └── produce-youtube-pack/SKILL.md  # Reusable 6-stage Antigravity production skill
+├── channels/
+│   └── channel-1-default/
+│       ├── brand-voice.md             # Editorial persona & retention playbook
+│       └── theme.json                 # Palette, fonts, voice ID, caption settings
+├── episode/
+│   └── spec.example.json              # Starter schema template (real episodes are gitignored)
+├── scripts/
+│   ├── tts_and_align.py               # edge-tts + faster-whisper (FFmpeg PCM + fallback)
+│   ├── fetch_broll.mjs                # Pexels API + Wikimedia / procedural fallback
+│   ├── render_episode.mjs             # Remotion CLI batch renderer (16:9, 9:16, 1280x720)
+│   └── upload_to_drive.mjs            # Google Drive pack uploader via gdrive CLI
+└── src/
+    ├── Root.tsx                       # Registers LongFormVideo, ShortClip1/2, ThumbnailA/B
+    ├── types/episode.ts               # Zod validation schemas
+    ├── compositions/                  # LongFormVideo, ShortClip, ThumbnailStill
+    └── components/                    # BRollLayer, StatCalloutCard, DataChartCard, TimelineCard, KineticCaptions, LowerThird
+```
+
+---
+
+## Privacy & Security
+
+Personal episode scripts, generated audio/video, B-roll, `.venv/`, and `.env` secrets are excluded via `.gitignore` so you can safely version your studio code without leaking channel drafts or API keys.
+
+## License
+
+MIT

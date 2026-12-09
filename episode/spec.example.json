@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "episodeDate": "2026-12-09",
+    "title": "How One Software Bottleneck Built a 3 Trillion Dollar Monopoly",
+    "slug": "software-bottleneck-3t-monopoly",
+    "channelId": "channel-1-default"
+  },
+  "longForm": {
+    "id": "long-form",
+    "title": "How One Software Bottleneck Built a $3 Trillion Monopoly",
+    "script": "In 2022, one quiet software bet turned a graphics chip company into a three trillion dollar bottleneck. Look at the numbers. Hardware specs only tell half the story. The real lock-in happened eighteen years earlier in the developer stack.",
+    "audioFile": "audio/long_form.mp3",
+    "timestampsFile": "timestamps/long_form.json",
+    "durationInSeconds": 14.088,
+    "chapters": [
+      {
+        "title": "01 \u00b7 The Hidden Bottleneck",
+        "startSec": 0
+      },
+      {
+        "title": "02 \u00b7 The Market Share Gap",
+        "startSec": 4
+      },
+      {
+        "title": "03 \u00b7 The 18-Year Lock-In",
+        "startSec": 9
+      }
+    ],
+    "beats": [
+      {
+        "id": "lf-beat-1",
+        "startSec": 0,
+        "endSec": 4,
+        "type": "stat_callout",
+        "brollQuery": "semiconductor cleanroom datacenter",
+        "brollFile": "procedural",
+        "kicker": "THE QUIET BOTTLENECK",
+        "metricValue": "$3.0T",
+        "metricLabel": "Market Cap Built on One Software Layer",
+        "subtext": "Hardware speed mattered\u2014but developer switching costs sealed the moat.",
+        "sourceLabel": "Public Market Filings (2024\u20132025)",
+        "accent": "primary"
+      },
+      {
+        "id": "lf-beat-2",
+        "startSec": 4,
+        "endSec": 9,
+        "type": "bar_chart",
+        "brollQuery": "server rack ai cluster",
+        "brollFile": "procedural",
+        "kicker": "DATA CENTER AI ACCELERATOR SHARE",
+        "headline": "Why Rivals Struggle to Break 15%",
+        "sourceLabel": "Industry Shipment Estimates",
+        "accent": "secondary",
+        "chartData": [
+          {
+            "label": "Incumbent CUDA Ecosystem",
+            "value": 86,
+            "displayValue": "86%",
+            "highlight": true
+          },
+          {
+            "label": "Custom Cloud ASICs",
+            "value": 9,
+            "displayValue": "9%"
+          },
+          {
+            "label": "Merchant GPU Rivals",
+            "value": 5,
+            "displayValue": "5%"
+          }
+        ]
+      },
+      {
+        "id": "lf-beat-3",
+        "startSec": 9,
+        "endSec": 15,
+        "type": "timeline",
+        "brollQuery": "microchip circuit board macro",
+        "brollFile": "procedural",
+        "kicker": "THE 18-YEAR COMPOUNDING MOAT",
+        "headline": "How the Switching Cost Was Engineered",
+        "accent": "primary",
+        "timelineSteps": [
+          {
+            "yearOrStep": "2006",
+            "title": "Free Developer SDK",
+            "detail": "Embedded parallel compute tools in every university lab."
+          },
+          {
+            "yearOrStep": "2012",
+            "title": "Deep Learning Pivot",
+            "detail": "AlexNet proved GPUs crushed CPUs on neural networks."
+          },
+          {
+            "yearOrStep": "2024+",
+            "title": "Full-Stack Lock-In",
+            "detail": "Networking, compilers, and kernels act as one system.",
+            "highlight": true
+          }
+        ]
+      }
+    ]
+  },
+  "shorts": [
+    {
+      "id": "short-1",
+      "title": "Why Faster AI Chips Still Lose",
+      "script": "Here is the catch. Even if a rival builds a faster AI chip tomorrow, most labs still will not switch. Eighty-six percent of production code is already locked into one software layer.",
+      "audioFile": "audio/short_1.mp3",
+      "timestampsFile": "timestamps/short_1.json",
+      "durationInSeconds": 10.92,
+      "hookText": "WHY FASTER CHIPS STILL LOSE",
+      "bridgeCta": "Full breakdown in Related Video",
+      "beats": [
+        {
+          "id": "s1-beat-1",
+          "startSec": 0,
+          "endSec": 5,
+          "type": "stat_callout",
+          "brollFile": "procedural",
+          "kicker": "THE REAL MOAT",
+          "metricValue": "86%",
+          "metricLabel": "AI Workloads Locked to One Stack",
+          "accent": "secondary"
+        },
+        {
+          "id": "s1-beat-2",
+          "startSec": 5,
+          "endSec": 12,
+          "type": "bar_chart",
+          "brollFile": "procedural",
+          "kicker": "MARKET REALITY",
+          "headline": "Hardware vs. Ecosystem Share",
+          "accent": "primary",
+          "chartData": [
+            {
+              "label": "CUDA Stack",
+              "value": 86,
+              "displayValue": "86%",
+              "highlight": true
+            },
+            {
+              "label": "All Rivals",
+              "value": 14,
+              "displayValue": "14%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-2",
+      "title": "The 18-Year Bet Nobody Noticed",
+      "script": "Back in 2006, Wall Street hated this software expense. Eighteen years later, that exact decision turned into a three trillion dollar bottleneck.",
+      "audioFile": "audio/short_2.mp3",
+      "timestampsFile": "timestamps/short_2.json",
+      "durationInSeconds": 8.976,
+      "hookText": "THE 18-YEAR BET NOBODY NOTICED",
+      "bridgeCta": "Watch the full 10-min deep dive",
+      "beats": [
+        {
+          "id": "s2-beat-1",
+          "startSec": 0,
+          "endSec": 9.5,
+          "type": "timeline",
+          "brollFile": "procedural",
+          "kicker": "COMPOUNDING ADVANTAGE",
+          "headline": "From Wall Street Doubt to $3T",
+          "accent": "primary",
+          "timelineSteps": [
+            {
+              "yearOrStep": "2006",
+              "title": "Unpopular Spend",
+              "detail": "Margins dipped to fund free developer tooling."
+            },
+            {
+              "yearOrStep": "2024+",
+              "title": "$3T Bottleneck",
+              "detail": "Every frontier AI model depends on that stack.",
+              "highlight": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "thumbnails": {
+    "variantA": {
+      "variant": "A",
+      "kicker": "THE HIDDEN MOAT",
+      "headline": "NOT THE CHIPS",
+      "focalMetric": "$3.0T",
+      "focalMetricLabel": "BOTTLENECK",
+      "accent": "primary",
+      "layout": "stat_split",
+      "miniBars": [
+        {
+          "label": "CUDA",
+          "value": 86,
+          "displayValue": "86%",
+          "highlight": true
+        },
+        {
+          "label": "ASICs",
+          "value": 9,
+          "displayValue": "9%"
+        },
+        {
+          "label": "Rivals",
+          "value": 5,
+          "displayValue": "5%"
+        }
+      ]
+    },
+    "variantB": {
+      "variant": "B",
+      "kicker": "18-YEAR TRAP",
+      "headline": "86% LOCKED IN",
+      "focalMetric": "18 YRS",
+      "focalMetricLabel": "HEAD START",
+      "accent": "secondary",
+      "layout": "versus_chart",
+      "miniBars": [
+        {
+          "label": "Incumbent",
+          "value": 86,
+          "displayValue": "86%",
+          "highlight": true
+        },
+        {
+          "label": "Everyone Else",
+          "value": 14,
+          "displayValue": "14%"
+        }
+      ]
+    }
+  }
+}

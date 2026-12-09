@@ -1,0 +1,163 @@
+import React from "react";
+import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import type { ChannelTheme, VisualBeat } from "../types/episode";
+import { BRollLayer } from "./BRollLayer";
+import { DataChartCard } from "./DataChartCard";
+import { StatCalloutCard } from "./StatCalloutCard";
+import { TimelineCard } from "./TimelineCard";
+
+function resolveAccent(theme: ChannelTheme, accent?: VisualBeat["accent"]): string {
+  if (accent === "secondary") return theme.colors.accentSecondary;
+  if (accent === "danger") return theme.colors.danger;
+  return theme.colors.accentPrimary;
+}
+
+const SingleBeat: React.FC<{
+  beat: VisualBeat;
+  theme: ChannelTheme;
+  isPortrait: boolean;
+  index: number;
+}> = ({ beat, theme, isPortrait, index }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  const accentColor = resolveAccent(theme, beat.accent);
+
+  const fadeFrames = Math.min(8, Math.floor(durationInFrames / 4));
+  const opacity = interpolate(
+    frame,
+    [0, fadeFrames, Math.max(fadeFrames + 1, durationInFrames - fadeFrames), durationInFrames],
+    [0, 1, 1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+
+  const isOverlayCard = beat.type !== "broll";
+
+  return (
+    <AbsoluteFill style={{ opacity }}>
+      <BRollLayer
+        brollFile={beat.brollFile}
+        theme={theme}
+        accentColor={accentColor}
+        dimIntensity={isOverlayCard ? 0.72 : 0.36}
+        seed={index + 1}
+      />
+
+      {beat.type === "broll" && beat.headline && (
+        <div
+          style={{
+            position: "absolute",
+            left: isPortrait ? 64 : 110,
+            right: isPortrait ? 140 : 280,
+            top: isPortrait ? 220 : 160,
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+          }}
+        >
+          {beat.kicker && (
+            <span
+              style={{
+                fontFamily: theme.typography.monoFont,
+                fontSize: isPortrait ? 24 : 20,
+                fontWeight: 700,
+                color: accentColor,
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+              }}
+            >
+              {beat.kicker}
+            </span>
+          )}
+          <div
+            style={{
+              fontFamily: theme.typography.displayFont,
+              fontSize: isPortrait ? 58 : 64,
+              fontWeight: 900,
+              color: theme.colors.textPrimary,
+              lineHeight: 1.08,
+              letterSpacing: "-0.03em",
+              textShadow: "0 10px 30px rgba(0,0,0,0.65)",
+            }}
+          >
+            {beat.headline}
+          </div>
+          {beat.subtext && (
+            <div
+              style={{
+                fontFamily: theme.typography.bodyFont,
+                fontSize: isPortrait ? 30 : 28,
+                color: theme.colors.textSecondary,
+                maxWidth: 820,
+                textShadow: "0 4px 18px rgba(0,0,0,0.7)",
+              }}
+            >
+              {beat.subtext}
+            </div>
+          )}
+        </div>
+      )}
+
+      {beat.type === "stat_callout" && (
+        <StatCalloutCard
+          beat={beat}
+          theme={theme}
+          accentColor={accentColor}
+          isPortrait={isPortrait}
+        />
+      )}
+
+      {(beat.type === "bar_chart" || beat.type === "comparison") && (
+        <DataChartCard
+          beat={beat}
+          theme={theme}
+          accentColor={accentColor}
+          isPortrait={isPortrait}
+        />
+      )}
+
+      {beat.type === "timeline" && (
+        <TimelineCard
+          beat={beat}
+          theme={theme}
+          accentColor={accentColor}
+          isPortrait={isPortrait}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+export const BeatStage: React.FC<{
+  beats: VisualBeat[];
+  theme: ChannelTheme;
+  isPortrait: boolean;
+}> = ({ beats, theme, isPortrait }) => {
+  const { fps, durationInFrames } = useVideoConfig();
+
+  if (!beats.length) {
+    return (
+      <BRollLayer
+        brollFile="procedural"
+        theme={theme}
+        accentColor={theme.colors.accentPrimary}
+        dimIntensity={0.4}
+      />
+    );
+  }
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: theme.colors.background }}>
+      {beats.map((beat, idx) => {
+        const from = Math.max(0, Math.floor(beat.startSec * fps));
+        const end = Math.min(durationInFrames, Math.ceil(beat.endSec * fps));
+        const dur = Math.max(1, end - from);
+
+        return (
+          <Sequence key={beat.id} from={from} durationInFrames={dur}>
+            <SingleBeat beat={beat} theme={theme} isPortrait={isPortrait} index={idx} />
+          </Sequence>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

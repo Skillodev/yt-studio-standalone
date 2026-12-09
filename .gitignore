@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.local
+.venv/
+
+# Rendered deliverables and generated local media
+out/
+public/audio/
+public/broll/
+public/assets/
+public/timestamps/
+
+# Personal episode data & research (keep only the starter example schema)
+episode/*
+!episode/spec.example.json

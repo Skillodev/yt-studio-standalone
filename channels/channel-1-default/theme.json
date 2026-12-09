@@ -1,0 +1,34 @@
+{
+  "channelId": "channel-1-default",
+  "channelName": "The Calm Insider Analyst",
+  "voice": {
+    "provider": "edge-tts",
+    "defaultVoice": "en-US-AndrewNeural",
+    "fallbackVoice": "en-GB-RyanNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz"
+  },
+  "colors": {
+    "background": "#0B0F19",
+    "surface": "#111827",
+    "surfaceElevated": "#1E293B",
+    "border": "#334155",
+    "textPrimary": "#F8FAFC",
+    "textSecondary": "#94A3B8",
+    "accentPrimary": "#10B981",
+    "accentSecondary": "#F59E0B",
+    "danger": "#EF4444"
+  },
+  "typography": {
+    "displayFont": "Inter, system-ui, -apple-system, sans-serif",
+    "bodyFont": "Inter, system-ui, -apple-system, sans-serif",
+    "monoFont": "JetBrains Mono, Consolas, monospace"
+  },
+  "captions": {
+    "longFormEnabled": true,
+    "shortsEnabled": true,
+    "wordsPerChunkLong": 5,
+    "wordsPerChunkShort": 3
+  },
+  "driveRootFolder": "YouTube Content Factory"
+}
