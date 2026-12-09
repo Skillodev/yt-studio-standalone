@@ -48,7 +48,10 @@ Use this skill whenever the user asks to produce a YouTube video/episode pack fo
    ```powershell
    node scripts/fetch_broll.mjs --spec episode/spec.json --update-spec
    ```
-3. Re-check `episode/spec.json` beat `startSec`/`endSec` ranges so they span the exact measured `durationInSeconds` of each track.
+3. Snap every beat and chapter `startSec`/`endSec` to exact `faster-whisper` anchor phrases (with `-0.15s` visual punchline lead):
+   ```powershell
+   node scripts/sync_beats_to_transcript.mjs
+   ```
 
 ### Transcript-Driven Pacing & Visual Discipline (Extracted from `herk-edit-kit`)
 - **One Idea Per Beat:** Every visual beat lands a single concept. If a sentence introduces two distinct stats or mechanisms, split it into two beats.
@@ -69,13 +72,15 @@ Use this skill whenever the user asks to produce a YouTube video/episode pack fo
    - Set `"heroImage": "assets/hero_a.png"` on `thumbnails.variantA` and `"heroImage": "assets/hero_b.png"` on `thumbnails.variantB` in `episode/spec.json`.
    - Remotion's `ThumbnailStill.tsx` composites razor-sharp 3-word hooks, dark slate gradients, and emerald/amber badges over the hero imagery.
 2. **Batch Render All 5 Media Assets Locally:**
+   - For Shorts (`short_1.mp4`, `short_2.mp4`) and Thumbnails (`thumbnail_A.png`, `thumbnail_B.png`), render via Remotion CLI (`node scripts/render_episode.mjs`).
+   - For 8–12 minute Long-Form videos on CPU-only machines, use the **~20x faster hybrid pipeline** (`node scripts/render_longform_fast.mjs`), which renders each beat via Remotion `LongFormClean` (`1920x1080`) and assembles 30fps H.264 + live Whisper `.ass` karaoke captions + `-14 LUFS` loudness normalization via FFmpeg:
    ```powershell
-   node scripts/render_episode.mjs
+   node scripts/render_longform_fast.mjs
    ```
    Produces:
-   - `out/long_form.mp4` (`1920x1080`, 30fps, H.264)
-   - `out/short_1.mp4` (`1080x1920`, 30fps, H.264)
-   - `out/short_2.mp4` (`1080x1920`, 30fps, H.264)
+   - `out/long_form.mp4` (`1920x1080`, 30fps, H.264, `-14 LUFS`)
+   - `out/short_1.mp4` (`1080x1920`, 30fps, H.264, `-14 LUFS`)
+   - `out/short_2.mp4` (`1080x1920`, 30fps, H.264, `-14 LUFS`)
    - `out/thumbnail_A.png` (`1280x720`)
    - `out/thumbnail_B.png` (`1280x720`)
 

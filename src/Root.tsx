@@ -6,6 +6,7 @@ import defaultTheme from "../channels/channel-1-default/theme.json";
 import { LongFormVideo } from "./compositions/LongFormVideo";
 import { ShortClip } from "./compositions/ShortClip";
 import { ThumbnailStill } from "./compositions/ThumbnailStill";
+import { ProofDriveStill, ProofGitHubStill } from "./compositions/ProofStills";
 import {
   ChannelThemeSchema,
   EpisodeSpecSchema,
@@ -137,6 +138,16 @@ export const RemotionRoot: React.FC = () => {
         }}
       />
 
+      <Composition
+        id="LongFormClean"
+        component={LongFormVideo as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={Math.max(90, Math.ceil(parsedSpec.longForm.durationInSeconds * FPS))}
+        fps={FPS}
+        width={1920}
+        height={1080}
+        defaultProps={longFormDefaultProps as unknown as Record<string, unknown>}
+      />
+
       <Still
         id="ThumbnailA"
         component={ThumbnailStill as unknown as React.FC<Record<string, unknown>>}
@@ -151,6 +162,20 @@ export const RemotionRoot: React.FC = () => {
         width={1280}
         height={720}
         defaultProps={thumbBProps as unknown as Record<string, unknown>}
+      />
+
+      <Still
+        id="ProofGitHub"
+        component={ProofGitHubStill}
+        width={1920}
+        height={1080}
+      />
+
+      <Still
+        id="ProofDrive"
+        component={ProofDriveStill}
+        width={1920}
+        height={1080}
       />
     </>
   );

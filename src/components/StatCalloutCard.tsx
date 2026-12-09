@@ -76,10 +76,9 @@ export const StatCalloutCard: React.FC<StatCalloutCardProps> = ({
         style={{
           width: "100%",
           maxWidth: isPortrait ? 930 : 1240,
-          backgroundColor: "rgba(8, 14, 26, 0.68)",
+          backgroundColor: "rgba(8, 14, 26, 0.88)",
           backgroundImage:
             "linear-gradient(135deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 35%, rgba(8,14,26,0.01) 68%, rgba(255,255,255,0.055) 100%)",
-          backdropFilter: "blur(14px) saturate(1.12)",
           border: "1px solid rgba(125, 211, 252, 0.2)",
           borderLeft: `4px solid ${accentColor}`,
           borderRadius: 24,

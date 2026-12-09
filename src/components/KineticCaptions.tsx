@@ -76,11 +76,10 @@ export const KineticCaptions: React.FC<KineticCaptionsProps> = ({
           gap: isPortrait ? "10px 14px" : "8px 12px",
           padding: isPortrait ? "18px 28px" : "14px 26px",
           borderRadius: 16,
-          backgroundColor: "rgba(8, 14, 26, 0.86)",
+          backgroundColor: "rgba(8, 14, 26, 0.92)",
           border: "1px solid rgba(125, 211, 252, 0.24)",
           boxShadow:
             "0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
-          backdropFilter: "blur(10px)",
         }}
       >
         {activeChunk.words.map((w, idx) => {

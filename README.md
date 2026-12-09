@@ -104,8 +104,8 @@ Multi-channel support lives under `channels/`. To create your own channel brand:
 
 ## Running Your First Episode
 
-### Option A: Single-Command Production in Antigravity IDE (Recommended)
-This repository ships with a reusable Agent Skill at [`.agents/skills/produce-youtube-pack/SKILL.md`](.agents/skills/produce-youtube-pack/SKILL.md) plus all 14 official Remotion Agent Skills.
+### Option A: Single-Command Production in Antigravity IDE or Claude Code (Recommended)
+This repository ships with a reusable Agent Skill at [`.agents/skills/produce-youtube-pack/SKILL.md`](.agents/skills/produce-youtube-pack/SKILL.md), a root [`CLAUDE.md`](CLAUDE.md) guide for Claude Code users, and all 14 official Remotion Agent Skills.
 
 Open the workspace in **Antigravity IDE** and prompt:
 > *"Use `produce-youtube-pack` to produce a complete YouTube episode pack on [your topic]."*
@@ -121,11 +121,13 @@ Antigravity will execute all 6 stages end-to-end and return your direct Google D
 
 ### Option B: Manual CLI Commands
 ```bash
-npm run tts           # Synthesize MP3s + word-level timestamps via edge-tts & faster-whisper
-npm run broll         # Fetch Pexels / Wikimedia B-roll (or assign dark graph-paper fallback)
-npm run dev           # Inspect and tweak timings live in Remotion Studio
-npm run render:pack   # Batch-render all 3 MP4s + 2 PNG thumbnails into out/
-npm run drive:upload  # Upload the 7-file pack to Google Drive
+npm run tts              # Synthesize MP3s + word-level timestamps via edge-tts & faster-whisper
+npm run sync:beats       # Snap beat & chapter timestamps to exact Whisper anchor phrases (-0.15s lead)
+npm run broll            # Fetch Pexels / Wikimedia B-roll (or assign dark graph-paper fallback)
+npm run dev              # Inspect and tweak timings live in Remotion Studio
+npm run render:long-fast # Fast ~20x CPU long-form renderer (Remotion stills + FFmpeg 30fps + ASS karaoke + -14 LUFS)
+npm run render:pack      # Full Remotion CLI batch render (16:9, 9:16 Shorts, 1280x720 A/B PNGs)
+npm run drive:upload     # Upload the 7-file pack to Google Drive
 ```
 
 ---
@@ -134,8 +136,9 @@ npm run drive:upload  # Upload the 7-file pack to Google Drive
 
 ```text
 yt-studio-standalone/
+├── CLAUDE.md                          # Claude Code entry guide pointing to SKILL.md & fast pipeline
 ├── .agents/skills/
-│   └── produce-youtube-pack/SKILL.md  # Reusable 6-stage Antigravity production skill
+│   └── produce-youtube-pack/SKILL.md  # Reusable 6-stage production skill
 ├── channels/
 │   └── channel-1-default/
 │       ├── brand-voice.md             # Editorial persona & retention playbook
@@ -144,13 +147,15 @@ yt-studio-standalone/
 │   └── spec.example.json              # Starter schema template (real episodes are gitignored)
 ├── scripts/
 │   ├── tts_and_align.py               # edge-tts + faster-whisper (FFmpeg PCM + fallback)
+│   ├── sync_beats_to_transcript.mjs   # Auto-snaps beats & chapters to Whisper word timestamps
 │   ├── fetch_broll.mjs                # Pexels API + Wikimedia / procedural fallback
+│   ├── render_longform_fast.mjs       # Fast CPU long-form renderer (Remotion stills + FFmpeg ASS + -14 LUFS)
 │   ├── render_episode.mjs             # Remotion CLI batch renderer (16:9, 9:16, 1280x720)
 │   └── upload_to_drive.mjs            # Google Drive pack uploader via gdrive CLI
 └── src/
-    ├── Root.tsx                       # Registers LongFormVideo, ShortClip1/2, ThumbnailA/B
+    ├── Root.tsx                       # Registers LongFormVideo, LongFormClean, ShortClip1/2, ThumbnailA/B, ProofStills
     ├── types/episode.ts               # Zod validation schemas
-    ├── compositions/                  # LongFormVideo, ShortClip, ThumbnailStill
+    ├── compositions/                  # LongFormVideo, ShortClip, ThumbnailStill, ProofStills
     └── components/                    # BRollLayer, StatCalloutCard, DataChartCard, TimelineCard, KineticCaptions, LowerThird
 ```
 

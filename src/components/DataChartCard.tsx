@@ -44,10 +44,9 @@ export const DataChartCard: React.FC<DataChartCardProps> = ({
         style={{
           width: "100%",
           maxWidth: isPortrait ? 950 : 1380,
-          backgroundColor: "rgba(8, 14, 26, 0.72)",
+          backgroundColor: "rgba(8, 14, 26, 0.88)",
           backgroundImage:
             "linear-gradient(135deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 35%, rgba(8,14,26,0.01) 70%, rgba(255,255,255,0.05) 100%)",
-          backdropFilter: "blur(14px) saturate(1.12)",
           border: "1px solid rgba(125, 211, 252, 0.2)",
           borderRadius: 24,
           padding: isPortrait ? "44px 36px" : "48px 56px",
