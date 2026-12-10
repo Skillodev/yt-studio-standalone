@@ -167,8 +167,6 @@ yt-studio-standalone is also on [Agensi](https://www.agensi.io/r/SKILLODEV?to=/s
 - Batch production across channels
 - 3 pro Remotion presets, including price comparison cards and animated timelines
 - Voiceover and subtitle sync, plus automatic folder organization per channel
-
-*Agensi links are affiliate links.*
 ---
 
 ## Privacy & Security
