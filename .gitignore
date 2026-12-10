@@ -15,3 +15,9 @@ public/timestamps/
 # Personal episode data & research (keep only the starter example schema)
 episode/*
 !episode/spec.example.json
+
+# Private commercial Agensi release packages (NEVER commit or push)
+agensi_releases/
+
+# review scratch
+tmp_review/
