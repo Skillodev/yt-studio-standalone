@@ -158,7 +158,17 @@ yt-studio-standalone/
     ├── compositions/                  # LongFormVideo, ShortClip, ThumbnailStill, ProofStills
     └── components/                    # BRollLayer, StatCalloutCard, DataChartCard, TimelineCard, KineticCaptions, LowerThird
 ```
+## Get it on Agensi
 
+yt-studio-standalone is also on [Agensi](https://www.agensi.io/r/SKILLODEV?to=/skills/produce-youtube-pack-0-mo-local-ai-studio&utm_source=github), the SKILL.md marketplace for AI agents. It's free and turns Claude Code or Antigravity into a local YouTube studio: outlier research, 5-act scripts, neural voiceover, Remotion 16:9 and 9:16 renders, and A/B thumbnails.
+
+**Running more than one channel?** The [Multi-Channel Pro Pack](https://www.agensi.io/r/SKILLODEV?to=/skills/yt-studio-multi-channel-pro&utm_source=github) ($19) adds:
+- 5 viral niche profiles (tech, finance, mystery documentary and more)
+- Batch production across channels
+- 3 pro Remotion presets, including price comparison cards and animated timelines
+- Voiceover and subtitle sync, plus automatic folder organization per channel
+
+*Agensi links are affiliate links.*
 ---
 
 ## Privacy & Security
