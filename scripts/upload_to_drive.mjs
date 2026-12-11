@@ -95,6 +95,12 @@ function uploadFile(localPath, parentId) {
 function main() {
   const args = process.argv.slice(2);
   const checkOnly = args.includes("--check-root");
+  const overrideQa = args.includes("--override-qa");
+  const reviewIdx = args.indexOf("--review-report");
+  const reviewReportPath = path.resolve(
+    ROOT,
+    reviewIdx >= 0 && args[reviewIdx + 1] ? args[reviewIdx + 1] : "episode/review/review_report.json"
+  );
 
   if (checkOnly) {
     const existing = findFolderByName(DEFAULT_ROOT_FOLDER);
@@ -108,6 +114,28 @@ function main() {
       );
     }
     return;
+  }
+
+  // Stage 4 QA Gate: refuse Stage 6 delivery unless the latest review verdict is PUBLISH / READY TO PUBLISH
+  if (!overrideQa) {
+    if (!fs.existsSync(reviewReportPath)) {
+      console.error("[STAGE 6 BLOCKED] Video review report not found:", path.relative(ROOT, reviewReportPath));
+      console.error("Why: Stage 6 delivery requires Stage 4 step `qa` (review_video.mjs) to pass first.");
+      console.error("Next step: Run `npm run review -- --video out/long_form.mp4 --spec episode/spec.json`, add visual judgement, and pass QA (or pass `--override-qa` if you explicitly choose to override).");
+      process.exit(2);
+    }
+    const report = JSON.parse(fs.readFileSync(reviewReportPath, "utf-8"));
+    const blockers = (report.issues || []).filter((i) => i.sev === "blocker");
+    const verdict = String(report.verdict || "").toUpperCase();
+    const isPublish = (verdict === "READY TO PUBLISH" || verdict === "PUBLISH") && !report.partial && blockers.length === 0;
+    if (!isPublish) {
+      console.error(`[STAGE 6 BLOCKED] Latest QA verdict is "${report.verdict}" (score ${Number(report.overall || 0).toFixed(1)}/10, blockers=${blockers.length}, partial=${Boolean(report.partial)}).`);
+      console.error("Next step: Fix the top issues from episode/review/review_report.md, re-render, and re-run `npm run review` (or pass `--override-qa` to override).");
+      process.exit(2);
+    }
+    console.log(`[QA GATE PASSED] Verdict: ${report.verdict} (${Number(report.overall).toFixed(1)}/10).`);
+  } else {
+    console.log("[QA GATE OVERRIDDEN] Proceeding with Stage 6 delivery via --override-qa.");
   }
 
   const specIdx = args.indexOf("--spec");
@@ -127,12 +155,15 @@ function main() {
 
   const packFiles = [
     path.join(ROOT, "out", "long_form.mp4"),
+    path.join(ROOT, "out", "long_form.srt"),
     path.join(ROOT, "out", "short_1.mp4"),
     path.join(ROOT, "out", "short_2.mp4"),
     path.join(ROOT, "out", "thumbnail_A.png"),
     path.join(ROOT, "out", "thumbnail_B.png"),
+    path.join(ROOT, "out", "thumbnail_C.png"),
     path.join(ROOT, "episode", "metadata.md"),
     path.join(ROOT, "episode", "research_benchmark.md"),
+    path.join(ROOT, "episode", "QC_Report.md"),
   ];
 
   console.log(`\n[DRIVE] Uploading production pack to "${episodeFolderName}"...`);

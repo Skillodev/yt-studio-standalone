@@ -1,0 +1,12 @@
+{
+  "publishThreshold": 8.0,
+  "reworkBelow": 6.5,
+  "targets": {
+    "lufs": -14, "lufsTolerance": 1.5, "truePeakMax": -1.0,
+    "minHeight": 1080, "minFps": 24, "minVideoKbps": 4000,
+    "cutsPerMinute": [8, 30],
+    "maxStaticHoldSec": 2.5, "blockerStaticHoldSec": 5, "maxStaticShare": 0.08,
+    "minCutsFirst30s": 4, "staticYdif": 0.03, "cutYdif": 8, "maxSilenceSec": 3
+  },
+  "weights": { "technical": 10, "audio": 15, "motion": 25, "variety": 15, "hook": 10, "story": 10, "packaging": 15 }
+}

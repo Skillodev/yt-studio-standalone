@@ -1,0 +1,27 @@
+{
+  "ctas": {
+    "enabled": true,
+    "rules": {
+      "noCtaBeforeSec": 45,
+      "midWindowPercent": [40, 60],
+      "maxCtasPerLongForm": 2,
+      "endReserveSec": 20
+    },
+    "mid": {
+      "durationSec": 3,
+      "items": ["subscribe", "like"],
+      "spoken": "If this saved you time, subscribe for the next one."
+    },
+    "end": {
+      "items": ["subscribe", "bell", "watchNext"],
+      "spoken": "Subscribe, and watch this next to keep going.",
+      "shareLine": "Send this to a friend who is learning AI."
+    },
+    "shorts": { "bridge": true, "spoken": "Full tutorial is on the channel." },
+    "style": { "accent": "#10B981", "secondary": "#F59E0B", "animation": "slide-up-and-pulse" },
+    "metadata": {
+      "descriptionLine": "Subscribe for beginner-friendly AI agent tutorials: <channel url>?sub_confirmation=1",
+      "pinnedComment": "Which step did you get stuck on? Tell me and I'll make a video on it."
+    }
+  }
+}
