@@ -3,6 +3,7 @@ dist/
 .DS_Store
 .env
 .env.local
+.local/
 .venv/
 
 # Rendered deliverables and generated local media
@@ -11,13 +12,26 @@ public/audio/
 public/broll/
 public/assets/
 public/timestamps/
+raw_assets/*
+!raw_assets/.gitkeep
+!raw_assets/google_flow/
+!raw_assets/storyblocks_broll/
+!raw_assets/storyblocks_audio/
+raw_assets/google_flow/*
+!raw_assets/google_flow/.gitkeep
+raw_assets/storyblocks_broll/*
+!raw_assets/storyblocks_broll/.gitkeep
+raw_assets/storyblocks_audio/*
+!raw_assets/storyblocks_audio/.gitkeep
 
 # Personal episode data & research (keep only the starter example schema)
 episode/*
 !episode/spec.example.json
 
-# Private commercial Agensi release packages (NEVER commit or push)
+# Private commercial Agensi release packages & stray local folders (NEVER commit or push)
 agensi_releases/
+Claude outputs/
+research_gate/
 
 # review scratch
 tmp_review/
