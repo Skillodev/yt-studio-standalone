@@ -3,6 +3,7 @@ import React from "react";
 import { Composition, Still, staticFile } from "remotion";
 import rawSpec from "../episode/spec.json";
 import defaultTheme from "../channels/channel-1-default/theme.json";
+import nichePresets from "../config/niche_presets.json";
 import { LongFormVideo } from "./compositions/LongFormVideo";
 import { ShortClip } from "./compositions/ShortClip";
 import { ThumbnailStill } from "./compositions/ThumbnailStill";
@@ -18,7 +19,19 @@ import {
 const FPS = 30;
 
 const parsedSpec = EpisodeSpecSchema.parse(rawSpec);
-const parsedTheme = ChannelThemeSchema.parse(defaultTheme);
+const baseTheme = ChannelThemeSchema.parse(defaultTheme);
+const activeNichePreset = parsedSpec.meta.niche
+  ? nichePresets.niches[parsedSpec.meta.niche]
+  : undefined;
+const parsedTheme = activeNichePreset
+  ? {
+      ...baseTheme,
+      colors: {
+        ...baseTheme.colors,
+        ...activeNichePreset.colors,
+      },
+    }
+  : baseTheme;
 
 async function loadTrackWords(timestampsFile: string): Promise<{
   words: WordTimestamp[];
@@ -66,6 +79,16 @@ export const RemotionRoot: React.FC = () => {
 
   const thumbBProps: ThumbnailProps = {
     variant: parsedSpec.thumbnails.variantB,
+    theme: parsedTheme,
+    episodeTitle: parsedSpec.meta.title,
+  };
+
+  const thumbCProps: ThumbnailProps = {
+    variant: parsedSpec.thumbnails.variantC ?? {
+      ...parsedSpec.thumbnails.variantB,
+      variant: "C",
+      accent: "danger",
+    },
     theme: parsedTheme,
     episodeTitle: parsedSpec.meta.title,
   };
@@ -162,6 +185,14 @@ export const RemotionRoot: React.FC = () => {
         width={1280}
         height={720}
         defaultProps={thumbBProps as unknown as Record<string, unknown>}
+      />
+
+      <Still
+        id="ThumbnailC"
+        component={ThumbnailStill as unknown as React.FC<Record<string, unknown>>}
+        width={1280}
+        height={720}
+        defaultProps={thumbCProps as unknown as Record<string, unknown>}
       />
 
       <Still

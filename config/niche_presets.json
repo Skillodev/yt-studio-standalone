@@ -1,0 +1,116 @@
+{
+  "version": "1.0",
+  "defaultNiche": "ai-tech",
+  "niches": {
+    "ai-tech": {
+      "label": "AI & Tech Explainers",
+      "pacing": {
+        "cutIntervalSec": [3, 4],
+        "openLoopEverySec": [45, 60],
+        "kenBurns": false,
+        "hookStyle": "Contrarian mechanism or surprising benchmark in 0:00-0:15 confirming the title/thumbnail immediately"
+      },
+      "colors": {
+        "background": "#0B0F19",
+        "surface": "#111827",
+        "accentPrimary": "#10B981",
+        "accentSecondary": "#38BDF8",
+        "danger": "#EF4444"
+      },
+      "flowStyleTokens": "futuristic 3D isometric holographic dark-mode UI, sleek obsidian obsidian-glass hardware, volumetric emerald and cyan rim lighting, ultra-crisp 4K cinematic macro, no on-screen text",
+      "storyblocks": {
+        "brollFilters": ["data center servers", "circuit board macro", "developer terminal dark mode", "fiber optic network"],
+        "musicMood": "electronic pulse minimalist tech underscore",
+        "sfxFilters": ["digital UI whoosh", "subtle glitch transition", "soft synth riser"]
+      }
+    },
+    "true-crime": {
+      "label": "True Crime",
+      "pacing": {
+        "cutIntervalSec": [4, 6],
+        "openLoopEverySec": [45, 60],
+        "kenBurns": true,
+        "hookStyle": "Cold-open timeline hook in 0:00-0:15 placing the viewer at the exact moment something went wrong"
+      },
+      "colors": {
+        "background": "#090B10",
+        "surface": "#141821",
+        "accentPrimary": "#F59E0B",
+        "accentSecondary": "#60A5FA",
+        "danger": "#DC2626"
+      },
+      "flowStyleTokens": "moody neo-noir chiaroscuro lighting, cold steel-blue shadows with warm amber streetlights, subtle 35mm film grain, shallow depth of field, atmospheric mist, documentary realism, no text",
+      "storyblocks": {
+        "brollFilters": ["night police lights rain", "archival newspaper microfilm", "empty wet street night", "evidence file folder"],
+        "musicMood": "low sub-bass tension drone dark investigative",
+        "sfxFilters": ["deep heartbeat thump", "camera shutter click", "low tension swell"]
+      }
+    },
+    "psychology": {
+      "label": "Psychology",
+      "pacing": {
+        "cutIntervalSec": [4, 5],
+        "openLoopEverySec": [45, 60],
+        "kenBurns": true,
+        "hookStyle": "Relatable 'mirror' hook in 0:00-0:15 naming a hidden mental habit the viewer recognizes in themselves"
+      },
+      "colors": {
+        "background": "#0A1216",
+        "surface": "#132026",
+        "accentPrimary": "#14B8A6",
+        "accentSecondary": "#D4AF37",
+        "danger": "#F43F5E"
+      },
+      "flowStyleTokens": "surrealist conceptual art photography, deep teal and muted gold studio lighting, clean minimalist symbolic composition, soft volumetric shadows, editorial magazine aesthetic, no text",
+      "storyblocks": {
+        "brollFilters": ["crowd time lapse city", "chess pieces macro dark", "human eye close up reflection", "pendulum clock shadow"],
+        "musicMood": "minimalist piano ambient synth contemplative",
+        "sfxFilters": ["subtle clock ticking", "soft resonant chime", "quiet breath whoosh"]
+      }
+    },
+    "documentaries": {
+      "label": "Documentaries",
+      "pacing": {
+        "cutIntervalSec": [5, 7],
+        "openLoopEverySec": [45, 60],
+        "kenBurns": true,
+        "hookStyle": "High-stakes mystery or rise-and-fall hook in 0:00-0:15 establishing the scale and central turning point"
+      },
+      "colors": {
+        "background": "#0D0D10",
+        "surface": "#18181D",
+        "accentPrimary": "#EAB308",
+        "accentSecondary": "#94A3B8",
+        "danger": "#B91C1C"
+      },
+      "flowStyleTokens": "period-accurate photorealistic IMAX wide-angle cinematography, dramatic volumetric sunlight, natural color science, slow sweeping camera feel, prestige documentary look, no text",
+      "storyblocks": {
+        "brollFilters": ["vintage film grain archive", "historical 4K aerial landscape", "industrial factory wide shot", "ocean storm horizon"],
+        "musicMood": "orchestral documentary swell emotional strings",
+        "sfxFilters": ["cinematic low boom", "distant orchestral hit", "subtle film projector click"]
+      }
+    },
+    "geography": {
+      "label": "Geography",
+      "pacing": {
+        "cutIntervalSec": [3, 5],
+        "openLoopEverySec": [45, 60],
+        "kenBurns": false,
+        "hookStyle": "Map-driven curiosity hook in 0:00-0:15 zooming into an impossible border, chokepoint, or terrain anomaly"
+      },
+      "colors": {
+        "background": "#07111A",
+        "surface": "#0E1E2E",
+        "accentPrimary": "#38BDF8",
+        "accentSecondary": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "flowStyleTokens": "ultra-detailed 3D topographical terrain relief map, glowing neon border lines, satellite elevation shading, crisp cartographic lighting, sweeping orbital camera angle, no text",
+      "storyblocks": {
+        "brollFilters": ["4K aerial coastline drone", "international border aerial", "megacity skyline night drone", "cargo ships shipping strait"],
+        "musicMood": "investigative percussion rhythmic world documentary",
+        "sfxFilters": ["map zoom whoosh", "radar sonar ping", "crisp paper map snap"]
+      }
+    }
+  }
+}
