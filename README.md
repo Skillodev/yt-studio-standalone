@@ -10,6 +10,12 @@ Give Antigravity any topic (or ask it to discover a high-outlier topic), and it 
 5. **SEO Metadata Pack** (`episode/metadata.md` — titles, chapters, tags, pinned comment, Shorts bridge hooks)
 6. **Google Drive Delivery** into `YouTube Content Factory/YYYY-MM-DD - [Video Title]`
 
+## What's new in v1.1.0 (Draft)
+- **Quality & Review Gates:** Stage 1 Research Gate (`npm run research:check`), Stage 4 Video Reviewer QA gate (`npm run review`), CTA timing checks (`npm run cta:check`), Outlier QC scorecard (`npm run qc:report`), and Stage 7 post-publish learnings (`npm run learnings:check`).
+- **Real Motion, `--draft` Previews & Broadcast-Safe Audio:** Real Remotion animation for kinetic/CTA beats (`MOTION_RENDER=clips` default, `--draft` for quick stills previews), pre-render time estimates, standalone `.srt`, and two-pass `-14 LUFS` + `-3 dB` pre-AAC peak limiting.
+- **Google Flow (Optional, Automatic Fallback — Beta, Live Flow Generation Not Yet Verified):** `FLOW_ENABLED=auto` default (`false` / `true` available) with a one-time first-run notice saved locally in gitignored `.local/flow_consent.json` and automatic non-stalling fallback if unavailable (country, age 18+, daily credits, sign-in, or CAPTCHA).
+- **One-Command Setup:** `npm run setup` and `npm run doctor`. See [`CHANGELOG.md`](CHANGELOG.md) and [`UPGRADING.md`](UPGRADING.md).
+
 ---
 
 ## Architecture Overview
@@ -29,6 +35,16 @@ flowchart LR
 - **`ShortClip1` & `ShortClip2` (`1080x1920`, 30fps, H.264)** — 3-second top hook banner, Shorts safe-zone layout (clear of bottom UI chrome), kinetic captions, and a final Related Video bridge CTA.
 - **`ThumbnailA` & `ThumbnailB` (`1280x720`, PNG)** — Hybrid A/B thumbnail stills supporting generated hero visuals (`public/assets/hero_*.png`) composited with razor-sharp 3-word hooks, dark slate gradients, and accent badges.
 - **Zero-API-Key Visual Fallback** — When `PEXELS_API_KEY` is blank, `fetch_broll.mjs` checks Wikimedia Commons public MP4s and gracefully falls back to a bespoke **Dark Graph-Paper** procedural canvas (`#030507`, dual cyan/emerald measured grid, `+` crosshair intersections, and an 8-second looping scanner sweep).
+
+### Google Flow Generation (`FLOW_ENABLED=auto` by Default)
+Beats marked for Google Flow (`visualEngine: "GOOGLE_FLOW"` or `flowPrompt`) can use **Google Flow** (`https://flow.google.com/`) through your own signed-in Google account in your own Chromium browser (Chrome or Edge):
+
+- **`FLOW_ENABLED=auto` (default):** Tries Google Flow for Flow-marked beats. If Flow cannot be used for **any** reason (not signed in or sign-in fails, unsupported country, user under 18, no browser/agent browser tool, daily credits used up, page layout changed, or an uncompleted CAPTCHA/consent prompt), the run **never stalls or fails**—it explains what happened in plain words, automatically falls back in order (**Storyblocks** if enabled → **Pexels** → **Wikimedia** → **Remotion graphics / procedural**), lists affected beats in the Stage 3 report, and lets you drop hand-generated clips into `raw_assets/google_flow/<beatId>.mp4`.
+- **`FLOW_ENABLED=false`:** Turns Google Flow off completely.
+- **`FLOW_ENABLED=true`:** Required mode — asks you before falling back if a Flow clip fails or is unavailable.
+- **Availability:** Google Flow access depends on your **country**, **age (18+)**, and **daily credits**.
+- **One-time first-run notice:** Before the first Flow generation, the studio asks: *"Flow will open in your browser using your own Google account and credits. Automated use of a Google account may be subject to Google's terms; continue? (y/n)"* and stores your answer locally in `.local/flow_consent.json` (gitignored). Answering `n` treats Flow as `FLOW_ENABLED=false`.
+- **Safety & disclosure:** You always sign in yourself; the studio never reads, types, or stores passwords, 2FA codes, or cookies; stops at any login/CAPTCHA/2FA/quota/consent prompt; caps concurrency at `FLOW_MAX_PARALLEL=2`; warns above 6 clips and requires confirmation above 10; and prints a YouTube **"Altered or synthetic content"** disclosure reminder in Stage 5 whenever AI clips are used.
 
 ---
 
