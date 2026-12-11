@@ -221,24 +221,13 @@ function measureFinalAudioMetrics(mp4Path) {
 }
 
 function main() {
-  // Preflight check BEFORE invoking Remotion or downloading Chromium
-  const audioPath = path.join(ROOT, "public", spec.longForm.audioFile || "");
-  if (!spec.longForm.audioFile || !fs.existsSync(audioPath)) {
-    console.error(`[PREFLIGHT FAILED] Voiceover audio not found: ${audioPath}`);
-    console.error("Next step: Run `npm run tts` first to synthesize narration (or `npm run render:smoke` for a quick visual preview).");
-    process.exit(1);
-  }
-
-  fs.mkdirSync(path.dirname(outMp4), { recursive: true });
-  fs.mkdirSync(TMP_DIR, { recursive: true });
-
   const beats = spec.longForm.beats || [];
   if (!beats.length) {
     console.error("[ERROR] spec.longForm.beats is empty. Add beats before rendering.");
     process.exit(1);
   }
 
-  // Validate beat combinations: reject stat_callout + kinetic_text (duplicates headline behind card)
+  // Validate beat combinations first (before audio/Chromium checks)
   const invalidKineticCards = beats.filter(
     (b) => b.type === "stat_callout" && b.motionPreset === "kinetic_text"
   );
@@ -250,6 +239,17 @@ function main() {
     }
     process.exit(1);
   }
+
+  // Preflight check BEFORE invoking Remotion or downloading Chromium
+  const audioPath = path.join(ROOT, "public", spec.longForm.audioFile || "");
+  if (!spec.longForm.audioFile || !fs.existsSync(audioPath)) {
+    console.error(`[PREFLIGHT FAILED] Voiceover audio not found: ${audioPath}`);
+    console.error("Next step: Run `npm run tts` first to synthesize narration (or `npm run render:smoke` for a quick visual preview).");
+    process.exit(1);
+  }
+
+  fs.mkdirSync(path.dirname(outMp4), { recursive: true });
+  fs.mkdirSync(TMP_DIR, { recursive: true });
 
   const fps = 30;
   const npxCmd = process.platform === "win32" ? "npx.cmd" : "npx";
