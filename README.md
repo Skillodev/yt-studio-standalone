@@ -10,7 +10,7 @@ Give Antigravity any topic (or ask it to discover a high-outlier topic), and it 
 5. **SEO Metadata Pack** (`episode/metadata.md` — titles, chapters, tags, pinned comment, Shorts bridge hooks)
 6. **Google Drive Delivery** into `YouTube Content Factory/YYYY-MM-DD - [Video Title]`
 
-## What's new in v1.1.0 (Draft)
+## What's new in v1.1.0 
 - **Quality & Review Gates:** Stage 1 Research Gate (`npm run research:check`), Stage 4 Video Reviewer QA gate (`npm run review`), CTA timing checks (`npm run cta:check`), Outlier QC scorecard (`npm run qc:report`), and Stage 7 post-publish learnings (`npm run learnings:check`).
 - **Real Motion, `--draft` Previews & Broadcast-Safe Audio:** Real Remotion animation for kinetic/CTA beats (`MOTION_RENDER=clips` default, `--draft` for quick stills previews), pre-render time estimates, standalone `.srt`, and two-pass `-14 LUFS` + `-3 dB` pre-AAC peak limiting.
 - **Google Flow (Optional, Automatic Fallback — Beta, Live Flow Generation Not Yet Verified):** `FLOW_ENABLED=auto` default (`false` / `true` available) with a one-time first-run notice saved locally in gitignored `.local/flow_consent.json` and automatic non-stalling fallback if unavailable (country, age 18+, daily credits, sign-in, or CAPTCHA).
