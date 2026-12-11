@@ -21,6 +21,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 import dotenv from "dotenv";
+import { resolveSpecPath } from "./resolve_spec.mjs";
 
 dotenv.config({ quiet: true });
 
@@ -308,17 +309,12 @@ async function main() {
   const args = process.argv.slice(2);
   const specIdx = args.indexOf("--spec");
   const manifestIdx = args.indexOf("--manifest");
-  const specPath = path.resolve(ROOT, specIdx >= 0 ? args[specIdx + 1] : "episode/spec.json");
+  const { specPath } = resolveSpecPath(specIdx >= 0 ? args[specIdx + 1] : "episode/spec.json", ROOT);
   const manifestPath = path.resolve(
     ROOT,
     manifestIdx >= 0 ? args[manifestIdx + 1] : "episode/assets_manifest.json"
   );
   const updateSpec = args.includes("--update-spec");
-
-  if (!fs.existsSync(specPath)) {
-    console.error(`[ERROR] Spec file not found: ${specPath}`);
-    process.exit(1);
-  }
 
   const spec = JSON.parse(fs.readFileSync(specPath, "utf-8"));
   fs.mkdirSync(BROLL_DIR, { recursive: true });

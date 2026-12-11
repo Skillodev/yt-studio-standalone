@@ -2,9 +2,10 @@
 // Checks CTA placement in episode/spec.json against the channel theme rules.
 // Usage: node scripts/check_ctas.mjs [--spec episode/spec.json] [--theme channels/channel-1-default/theme.json]
 import fs from "node:fs";
+import { resolveSpecPath } from "./resolve_spec.mjs";
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
-const specPath = opt("spec", "episode/spec.json");
+const { specPath } = resolveSpecPath(opt("spec", "episode/spec.json"));
 const themePath = opt("theme", "channels/channel-1-default/theme.json");
 const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
 const theme = fs.existsSync(themePath) ? JSON.parse(fs.readFileSync(themePath, "utf8")) : {};

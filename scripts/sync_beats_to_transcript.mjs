@@ -7,9 +7,10 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { resolveSpecPath } from "./resolve_spec.mjs";
 
 const ROOT = process.cwd();
-const specPath = path.join(ROOT, "episode", "spec.json");
+const { specPath } = resolveSpecPath("episode/spec.json", ROOT);
 const spec = JSON.parse(fs.readFileSync(specPath, "utf-8"));
 
 function normalize(w) {
