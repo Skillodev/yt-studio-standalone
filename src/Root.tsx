@@ -1,7 +1,7 @@
 import "./index.css";
 import React from "react";
 import { Composition, Still, staticFile } from "remotion";
-import rawSpec from "../episode/spec.json";
+import rawSpec from "@episode-spec";
 import defaultTheme from "../channels/channel-1-default/theme.json";
 import nichePresets from "../config/niche_presets.json";
 import { LongFormVideo } from "./compositions/LongFormVideo";
@@ -32,6 +32,16 @@ const parsedTheme = activeNichePreset
       },
     }
   : baseTheme;
+
+async function resolvePlayableAudioFile(audioFile: string): Promise<string> {
+  if (!audioFile) return "";
+  try {
+    const res = await fetch(staticFile(audioFile), { method: "HEAD" });
+    return res.ok ? audioFile : "";
+  } catch {
+    return "";
+  }
+}
 
 async function loadTrackWords(timestampsFile: string): Promise<{
   words: WordTimestamp[];
@@ -105,12 +115,16 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={longFormDefaultProps as unknown as Record<string, unknown>}
         calculateMetadata={async ({ props }) => {
           const typed = props as unknown as LoadedTrackProps;
-          const { words, durationInSeconds } = await loadTrackWords(typed.track.timestampsFile);
+          const [{ words, durationInSeconds }, audioFile] = await Promise.all([
+            loadTrackWords(typed.track.timestampsFile),
+            resolvePlayableAudioFile(typed.track.audioFile),
+          ]);
           const durSec = durationInSeconds ?? typed.track.durationInSeconds;
           return {
             durationInFrames: Math.max(90, Math.ceil(durSec * FPS)),
             props: {
               ...typed,
+              track: { ...typed.track, audioFile },
               words,
             } as unknown as Record<string, unknown>,
           };
@@ -127,12 +141,16 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={short1DefaultProps as unknown as Record<string, unknown>}
         calculateMetadata={async ({ props }) => {
           const typed = props as unknown as LoadedTrackProps;
-          const { words, durationInSeconds } = await loadTrackWords(typed.track.timestampsFile);
+          const [{ words, durationInSeconds }, audioFile] = await Promise.all([
+            loadTrackWords(typed.track.timestampsFile),
+            resolvePlayableAudioFile(typed.track.audioFile),
+          ]);
           const durSec = durationInSeconds ?? typed.track.durationInSeconds;
           return {
             durationInFrames: Math.max(90, Math.ceil(durSec * FPS)),
             props: {
               ...typed,
+              track: { ...typed.track, audioFile },
               words,
             } as unknown as Record<string, unknown>,
           };
@@ -149,12 +167,16 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={short2DefaultProps as unknown as Record<string, unknown>}
         calculateMetadata={async ({ props }) => {
           const typed = props as unknown as LoadedTrackProps;
-          const { words, durationInSeconds } = await loadTrackWords(typed.track.timestampsFile);
+          const [{ words, durationInSeconds }, audioFile] = await Promise.all([
+            loadTrackWords(typed.track.timestampsFile),
+            resolvePlayableAudioFile(typed.track.audioFile),
+          ]);
           const durSec = durationInSeconds ?? typed.track.durationInSeconds;
           return {
             durationInFrames: Math.max(90, Math.ceil(durSec * FPS)),
             props: {
               ...typed,
+              track: { ...typed.track, audioFile },
               words,
             } as unknown as Record<string, unknown>,
           };

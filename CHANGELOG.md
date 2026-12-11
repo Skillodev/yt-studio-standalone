@@ -4,6 +4,16 @@ All notable changes to the open-source **$0/month Standalone YouTube Production 
 
 ---
 
+## v1.1.1 — First-Run Fixes (2026-12-11)
+
+### What's new
+- **Safe `episode/spec.json` fallback everywhere:** `src/Root.tsx` (via `@episode-spec` alias in `tsconfig.json` and `remotion.config.ts`) and all studio scripts now fall back cleanly to `episode/spec.example.json` when `episode/spec.json` does not exist yet, so `npm run lint` and smoke tests never crash with raw module-not-found errors on a fresh clone.
+- **Clearer `npm run doctor` preflight:** Missing `episode/spec.json` is now reported as `[FAIL]` with the direct fix (`Run npm run setup`) instead of `[WARN]`.
+- **Upfront render preflight checks:** `scripts/render_episode.mjs` and `scripts/render_longform_fast.mjs` now verify required spec and audio files *before* downloading Chromium or bundling, printing plain-English next steps; `npm run render:smoke` renders cleanly muted when narration audio has not been generated yet.
+- **Simpler Quickstart:** `README.md` now leads with `npm run setup` → `npm run doctor` → `npm run tts:smoke` → `npm run render:smoke` (with manual steps tucked into a collapsible note).
+
+---
+
 ## v1.1.0 — DRAFT (2026-12-11)
 
 > **DRAFT:** Pending final review before release.

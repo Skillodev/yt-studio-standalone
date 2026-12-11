@@ -64,42 +64,44 @@ Install the following local tools before starting:
 
 ## Quickstart Installation
 
-### 1. Clone the repository
+### 1. Clone and run one-command setup
 ```bash
 git clone https://github.com/Skillodev/yt-studio-standalone.git
 cd yt-studio-standalone
+npm run setup
+```
+`npm run setup` installs Node dependencies, creates the local Python 3.12 `.venv` (`edge-tts` + `faster-whisper`), and copies `.env.example` → `.env` and `episode/spec.example.json` → `episode/spec.json` if missing.
+
+### 2. Verify your environment
+```bash
+npm run doctor
 ```
 
-### 2. Install Node.js & Remotion dependencies
+### 3. Run the smoke tests
+```bash
+# Verify local $0 neural voiceover + word-level timestamps
+npm run tts:smoke
+
+# Verify 2-second video previews + 1280x720 thumbnail stills
+npm run render:smoke
+```
+
+<details>
+<summary><strong>Manual setup (alternative to <code>npm run setup</code>)</strong></summary>
+
 ```bash
 npm install
-```
-
-### 3. Create the Python 3.12 virtual environment (`$0` TTS + Whisper)
-```bash
 uv venv --python 3.12 .venv
+# Windows:
 uv pip install --python .venv/Scripts/python.exe edge-tts faster-whisper
-```
-*(On macOS/Linux, use `.venv/bin/python` instead of `.venv/Scripts/python.exe`.)*
-
-### 4. Configure environment & starter episode spec
-```bash
+# macOS / Linux:
+# uv pip install --python .venv/bin/python edge-tts faster-whisper
 cp .env.example .env
 cp episode/spec.example.json episode/spec.json
 ```
 *(Optional: add your free `PEXELS_API_KEY` inside `.env`.)*
 
-### 5. Verify your local setup with a quick smoke test
-```bash
-# 1. Generate $0 neural voiceover + word-level timestamps for the starter episode
-npm run tts
-
-# 2. Render 2-second video previews + both 1280x720 thumbnail stills
-npm run render:smoke
-
-# 3. Preview interactively in Remotion Studio
-npm run dev
-```
+</details>
 
 ---
 

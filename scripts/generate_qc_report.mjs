@@ -16,6 +16,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { resolveSpecPath } from "./resolve_spec.mjs";
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -24,15 +25,10 @@ const opt = (name, fallback) => {
   return idx >= 0 && args[idx + 1] ? args[idx + 1] : fallback;
 };
 
-const specPath = path.resolve(ROOT, opt("spec", "episode/spec.json"));
+const { specPath } = resolveSpecPath(opt("spec", "episode/spec.json"), ROOT);
 const outPath = path.resolve(ROOT, opt("out", "episode/QC_Report.md"));
 const manifestPath = path.resolve(ROOT, opt("manifest", "episode/assets_manifest.json"));
 const presetsPath = path.join(ROOT, "config", "niche_presets.json");
-
-if (!fs.existsSync(specPath)) {
-  console.error(`[ERROR] Spec not found: ${specPath}`);
-  process.exit(1);
-}
 
 const spec = JSON.parse(fs.readFileSync(specPath, "utf-8"));
 const presets = fs.existsSync(presetsPath) ? JSON.parse(fs.readFileSync(presetsPath, "utf-8")) : { niches: {} };

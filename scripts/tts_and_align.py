@@ -386,6 +386,19 @@ def main() -> int:
 
     if args.spec:
         spec_path = (root_dir / args.spec).resolve()
+        if not spec_path.exists():
+            default_spec = (root_dir / "episode" / "spec.json").resolve()
+            example_spec = (root_dir / "episode" / "spec.example.json").resolve()
+            if spec_path == default_spec and example_spec.exists():
+                print(
+                    "[FALLBACK] episode/spec.json not found — using episode/spec.example.json. "
+                    "Next step: run `npm run setup` to create your working episode/spec.json."
+                )
+                spec_path = example_spec
+            else:
+                print(f"[ERROR] Episode spec file not found: {args.spec}", file=sys.stderr)
+                print("Next step: Run `npm run setup` (or copy episode/spec.example.json to episode/spec.json).", file=sys.stderr)
+                return 1
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
         channel_id = spec.get("meta", {}).get("channelId", "channel-1-default")
         default_voice, fallback_voice, rate, pitch = load_channel_voice(root_dir, channel_id)

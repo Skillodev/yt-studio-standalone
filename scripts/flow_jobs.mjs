@@ -31,6 +31,7 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline/promises";
 import dotenv from "dotenv";
+import { resolveSpecPath } from "./resolve_spec.mjs";
 
 dotenv.config({ quiet: true });
 
@@ -139,12 +140,8 @@ async function planQueue() {
     process.exit(0);
   }
 
-  if (!fs.existsSync(specPath)) {
-    console.error(`[ERROR] Spec file not found: ${specPath}`);
-    process.exit(1);
-  }
-
-  const spec = JSON.parse(fs.readFileSync(specPath, "utf-8"));
+  const { specPath: resolvedSpecPath } = resolveSpecPath(opt("spec", "episode/spec.json"), ROOT);
+  const spec = JSON.parse(fs.readFileSync(resolvedSpecPath, "utf-8"));
   const presets = loadPresets();
   const nicheKey = spec.meta?.niche || presets.defaultNiche || "ai-tech";
   const styleTokens = presets.niches?.[nicheKey]?.flowStyleTokens || "";

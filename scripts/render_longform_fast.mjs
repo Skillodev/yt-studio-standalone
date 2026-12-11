@@ -21,6 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import dotenv from "dotenv";
+import { resolveSpecPath } from "./resolve_spec.mjs";
 
 dotenv.config({ quiet: true });
 
@@ -49,16 +50,10 @@ const ANIMATED_PRESETS = new Set([
   "pull_out",
 ]);
 const crfValue = String(process.env.RENDER_CRF || "17");
-const specPath = path.resolve(ROOT, opt("spec", "episode/spec.json"));
+const { specPath } = resolveSpecPath(opt("spec", "episode/spec.json"), ROOT);
 const outMp4 = path.resolve(ROOT, opt("out", "out/long_form.mp4"));
 const outSrt = outMp4.replace(/\.mp4$/i, ".srt");
 const TMP_DIR = path.join(path.dirname(outMp4), "_lf_tmp");
-
-if (!fs.existsSync(specPath)) {
-  console.error(`[ERROR] Spec file not found: ${specPath}`);
-  console.error("Next step: Copy episode/spec.example.json to episode/spec.json or run `npm run setup`.");
-  process.exit(1);
-}
 
 const spec = JSON.parse(fs.readFileSync(specPath, "utf-8"));
 const tsPath = path.join(ROOT, "public", spec.longForm.timestampsFile);
@@ -226,6 +221,14 @@ function measureFinalAudioMetrics(mp4Path) {
 }
 
 function main() {
+  // Preflight check BEFORE invoking Remotion or downloading Chromium
+  const audioPath = path.join(ROOT, "public", spec.longForm.audioFile || "");
+  if (!spec.longForm.audioFile || !fs.existsSync(audioPath)) {
+    console.error(`[PREFLIGHT FAILED] Voiceover audio not found: ${audioPath}`);
+    console.error("Next step: Run `npm run tts` first to synthesize narration (or `npm run render:smoke` for a quick visual preview).");
+    process.exit(1);
+  }
+
   fs.mkdirSync(path.dirname(outMp4), { recursive: true });
   fs.mkdirSync(TMP_DIR, { recursive: true });
 
@@ -479,11 +482,6 @@ function main() {
   console.log(`[CAPTIONS] Wrote ASS + standalone SRT -> ${path.relative(ROOT, outSrt)}`);
 
   // Audio mastering: optional auto-ducked music bed + loudnorm (-14 LUFS) + -3 dB peak limiter BEFORE AAC
-  const audioPath = path.join(ROOT, "public", spec.longForm.audioFile);
-  if (!fs.existsSync(audioPath)) {
-    throw new Error(`Voiceover audio not found: ${audioPath}. Run \`npm run tts\` first.`);
-  }
-
   const musicPath = resolveOptionalMusicFile();
   const relAss = path.relative(ROOT, assPath).replace(/\\/g, "/");
   const musicVolDb = spec.longForm.audioMix?.musicVolumeDb ?? -20;

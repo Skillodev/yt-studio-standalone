@@ -127,10 +127,10 @@ function checkProjectFiles() {
   if (fs.existsSync(path.join(ROOT, "episode", "spec.json"))) {
     ok("episode/spec.json", "present");
   } else {
-    warn(
+    fail(
       "episode/spec.json",
-      "not found yet",
-      "Copy episode/spec.example.json to episode/spec.json (or run `npm run setup`)."
+      "not found",
+      "Run `npm run setup` to copy episode/spec.example.json to episode/spec.json."
     );
   }
 }
