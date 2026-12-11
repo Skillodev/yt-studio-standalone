@@ -45,9 +45,13 @@ function main() {
     { id: "ShortClip2", out: "out/short_2.mp4" },
   ];
 
+  const specPath = path.join(ROOT, "episode", "spec.json");
+  const spec = fs.existsSync(specPath) ? JSON.parse(fs.readFileSync(specPath, "utf-8")) : null;
+
   const stillTargets = [
     { id: "ThumbnailA", out: "out/thumbnail_A.png" },
     { id: "ThumbnailB", out: "out/thumbnail_B.png" },
+    ...(spec?.thumbnails?.variantC ? [{ id: "ThumbnailC", out: "out/thumbnail_C.png" }] : []),
   ];
 
   for (const target of videoTargets) {
@@ -57,11 +61,14 @@ function main() {
     );
   }
 
+  const thumbDir = path.join(OUT_DIR, "thumbnails");
+  fs.mkdirSync(thumbDir, { recursive: true });
   for (const still of stillTargets) {
     runRemotion(
       ["still", "src/index.ts", still.id, still.out, "--image-format=png", "--overwrite"],
       `${still.id} -> ${still.out}`
     );
+    fs.copyFileSync(path.join(ROOT, still.out), path.join(thumbDir, path.basename(still.out)));
   }
 
   console.log("\n[ALL RENDERS COMPLETE]");

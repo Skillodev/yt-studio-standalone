@@ -30,5 +30,37 @@
     "wordsPerChunkLong": 5,
     "wordsPerChunkShort": 3
   },
+  "ctas": {
+    "enabled": true,
+    "rules": {
+      "noCtaBeforeSec": 45,
+      "midWindowPercent": [40, 60],
+      "maxCtasPerLongForm": 2,
+      "endReserveSec": 20
+    },
+    "mid": {
+      "durationSec": 3,
+      "items": ["subscribe", "like"],
+      "spoken": "If this breakdown made things clearer, subscribe for the next deep dive."
+    },
+    "end": {
+      "items": ["subscribe", "bell", "watchNext"],
+      "spoken": "Subscribe with the bell on, and watch this next breakdown to keep going.",
+      "shareLine": "Share this with someone who follows tech and business."
+    },
+    "shorts": {
+      "bridge": true,
+      "spoken": "Full breakdown is linked in the Related Video."
+    },
+    "style": {
+      "accent": "#10B981",
+      "secondary": "#F59E0B",
+      "animation": "slide-up-and-pulse"
+    },
+    "metadata": {
+      "descriptionLine": "Subscribe for calm, data-backed breakdowns: <channel url>?sub_confirmation=1",
+      "pinnedComment": "Which part of this breakdown surprised you most? Drop your take below."
+    }
+  },
   "driveRootFolder": "YouTube Content Factory"
 }

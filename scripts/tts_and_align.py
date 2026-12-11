@@ -15,8 +15,10 @@ Usage:
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -151,17 +153,93 @@ def align_with_faster_whisper(
     }
 
 
-def load_channel_voice(root_dir: Path, channel_id: str) -> tuple[str, str, str]:
+def load_channel_voice(root_dir: Path, channel_id: str) -> tuple[str, str, str, str]:
     theme_path = root_dir / "channels" / channel_id / "theme.json"
     if theme_path.exists():
         theme = json.loads(theme_path.read_text(encoding="utf-8"))
         v = theme.get("voice", {})
         return (
             v.get("defaultVoice", "en-US-AndrewNeural"),
+            v.get("fallbackVoice", "en-GB-RyanNeural"),
             v.get("rate", "+0%"),
             v.get("pitch", "+0Hz"),
         )
-    return ("en-US-AndrewNeural", "+0%", "+0Hz")
+    return ("en-US-AndrewNeural", "en-GB-RyanNeural", "+0%", "+0Hz")
+
+
+def synthesize_with_retry_and_fallback(
+    text: str,
+    out_audio: Path,
+    voice: str,
+    fallback_voice: str | None,
+    rate: str,
+    pitch: str,
+    primary_attempts: int = 3,
+) -> tuple[list[dict[str, Any]], str]:
+    """Retry the primary Edge-TTS voice up to 3 times before falling back with a visible warning."""
+    import time
+
+    last_err: Exception | None = None
+    for attempt in range(1, primary_attempts + 1):
+        try:
+            if attempt > 1:
+                print(f"[TTS RETRY] Attempt {attempt}/{primary_attempts} with {voice}...")
+            words = asyncio.run(
+                synthesize_edge_tts(text, out_audio, voice=voice, rate=rate, pitch=pitch)
+            )
+            return words, voice
+        except Exception as exc:
+            last_err = exc
+            print(f"[WARN] Edge-TTS attempt {attempt}/{primary_attempts} failed for {voice}: {exc}")
+            if attempt < primary_attempts:
+                time.sleep(1.5 * attempt)
+
+    if fallback_voice and fallback_voice != voice:
+        print(
+            f"[WARN] Primary voice '{voice}' failed after {primary_attempts} attempts. "
+            f"Falling back to '{fallback_voice}'."
+        )
+        for fb_attempt in range(1, 3):
+            try:
+                if fb_attempt > 1:
+                    print(f"[TTS FALLBACK RETRY] Attempt {fb_attempt}/2 with {fallback_voice}...")
+                words = asyncio.run(
+                    synthesize_edge_tts(
+                        text, out_audio, voice=fallback_voice, rate=rate, pitch=pitch
+                    )
+                )
+                return words, fallback_voice
+            except Exception as exc:
+                last_err = exc
+                print(
+                    f"[WARN] Fallback voice '{fallback_voice}' attempt {fb_attempt}/2 failed: {exc}"
+                )
+                if fb_attempt < 2:
+                    time.sleep(1.5 * fb_attempt)
+
+    assert last_err is not None
+    raise last_err
+
+
+def trim_dead_air_ffmpeg(audio_path: Path) -> None:
+    """Trim dead-air silence (>0.45s below -42dB) in-place before Whisper alignment."""
+    tmp_path = audio_path.with_suffix(".trimmed" + audio_path.suffix)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            str(audio_path),
+            "-af",
+            "silenceremove=stop_periods=-1:stop_duration=0.45:stop_threshold=-42dB",
+            str(tmp_path),
+        ],
+        check=True,
+    )
+    shutil.move(str(tmp_path), str(audio_path))
 
 
 def process_track(
@@ -172,15 +250,60 @@ def process_track(
     rate: str,
     pitch: str,
     model: WhisperModel | None,
+    fallback_voice: str | None = "en-GB-RyanNeural",
+    voice_provider: str = "edge-tts",
+    trim_silence: bool = False,
 ) -> dict[str, Any]:
-    print(f"[TTS] Generating {out_audio} with {voice}...")
-    boundary_words = asyncio.run(
-        synthesize_edge_tts(text, out_audio, voice=voice, rate=rate, pitch=pitch)
-    )
+    cache_hash = hashlib.sha1(f"{voice_provider}|{voice}|{rate}|{pitch}|{trim_silence}|{text}".encode("utf-8")).hexdigest()[:12]
+    if out_audio.exists() and out_timestamps.exists():
+        try:
+            existing = json.loads(out_timestamps.read_text(encoding="utf-8"))
+            if existing.get("cacheHash") == cache_hash and existing.get("words"):
+                print(f"[TTS CACHE] Reusing unchanged {out_audio.name} ({existing['durationInSeconds']}s)")
+                return existing
+        except Exception:
+            pass
+
+    boundary_words: list[dict[str, Any]] = []
+    used_voice = voice
+
+    if voice_provider in ("manual", "storyblocks"):
+        ext_dir = out_audio.parent / "voiceover_external"
+        ext_candidate = ext_dir / out_audio.name
+        if ext_candidate.exists():
+            out_audio.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ext_candidate, out_audio)
+            used_voice = f"{voice_provider}:{ext_candidate.name}"
+            print(f"[VOICE {voice_provider.upper()}] Using external recording {ext_candidate}")
+        elif out_audio.exists():
+            used_voice = f"{voice_provider}:{out_audio.name}"
+            print(f"[VOICE {voice_provider.upper()}] Using existing audio file {out_audio}")
+        else:
+            print(
+                f"[WARN] VOICE_PROVIDER={voice_provider} but no file found at {ext_candidate}; "
+                f"falling back to edge-tts ({voice})."
+            )
+            boundary_words, used_voice = synthesize_with_retry_and_fallback(
+                text, out_audio, voice=voice, fallback_voice=fallback_voice, rate=rate, pitch=pitch
+            )
+    else:
+        print(f"[TTS] Generating {out_audio} with {voice}...")
+        boundary_words, used_voice = synthesize_with_retry_and_fallback(
+            text,
+            out_audio,
+            voice=voice,
+            fallback_voice=fallback_voice,
+            rate=rate,
+            pitch=pitch,
+        )
+
+    if trim_silence and out_audio.exists():
+        print(f"[SILENCE TRIM] Trimming dead-air gaps on {out_audio.name}...")
+        trim_dead_air_ffmpeg(out_audio)
 
     if model is not None:
         print(f"[WHISPER] Aligning word timestamps -> {out_timestamps}...")
-        alignment = align_with_faster_whisper(out_audio, model=model, voice=voice)
+        alignment = align_with_faster_whisper(out_audio, model=model, voice=used_voice)
     else:
         ffprobe_dur = get_audio_duration_ffprobe(out_audio)
         fallback_dur = (
@@ -192,11 +315,12 @@ def process_track(
         alignment = {
             "durationInSeconds": fallback_dur,
             "language": "en",
-            "voice": voice,
+            "voice": used_voice,
             "text": text,
             "words": boundary_words,
         }
 
+    alignment["cacheHash"] = cache_hash
     out_timestamps.parent.mkdir(parents=True, exist_ok=True)
     out_timestamps.write_text(json.dumps(alignment, indent=2), encoding="utf-8")
     print(
@@ -215,6 +339,18 @@ def main() -> int:
     parser.add_argument("--out-audio", type=str, help="Output MP3 path")
     parser.add_argument("--out-timestamps", type=str, help="Output timestamps JSON path")
     parser.add_argument("--voice", type=str, default=None, help="Edge-TTS voice override")
+    parser.add_argument(
+        "--voice-provider",
+        type=str,
+        default=os.environ.get("VOICE_PROVIDER", "edge-tts"),
+        choices=["edge-tts", "storyblocks", "manual"],
+        help="Voice source provider (default: edge-tts)",
+    )
+    parser.add_argument(
+        "--trim-silence",
+        action="store_true",
+        help="Trim dead-air silence (>0.45s) via FFmpeg before Whisper word alignment",
+    )
     parser.add_argument(
         "--whisper-model",
         type=str,
@@ -252,7 +388,7 @@ def main() -> int:
         spec_path = (root_dir / args.spec).resolve()
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
         channel_id = spec.get("meta", {}).get("channelId", "channel-1-default")
-        default_voice, rate, pitch = load_channel_voice(root_dir, channel_id)
+        default_voice, fallback_voice, rate, pitch = load_channel_voice(root_dir, channel_id)
         voice = args.voice or default_voice
 
         # Long-form track
@@ -260,7 +396,18 @@ def main() -> int:
         if lf.get("script"):
             lf_audio = root_dir / "public" / lf["audioFile"]
             lf_ts = root_dir / "public" / lf["timestampsFile"]
-            res = process_track(lf["script"], lf_audio, lf_ts, voice, rate, pitch, model)
+            res = process_track(
+                lf["script"],
+                lf_audio,
+                lf_ts,
+                voice,
+                rate,
+                pitch,
+                model,
+                fallback_voice=fallback_voice,
+                voice_provider=args.voice_provider,
+                trim_silence=args.trim_silence,
+            )
             lf["durationInSeconds"] = res["durationInSeconds"]
 
         # Companion shorts tracks
@@ -268,7 +415,18 @@ def main() -> int:
             if short.get("script"):
                 s_audio = root_dir / "public" / short["audioFile"]
                 s_ts = root_dir / "public" / short["timestampsFile"]
-                res = process_track(short["script"], s_audio, s_ts, voice, rate, pitch, model)
+                res = process_track(
+                    short["script"],
+                    s_audio,
+                    s_ts,
+                    voice,
+                    rate,
+                    pitch,
+                    model,
+                    fallback_voice=fallback_voice,
+                    voice_provider=args.voice_provider,
+                    trim_silence=args.trim_silence,
+                )
                 short["durationInSeconds"] = res["durationInSeconds"]
 
         if args.update_spec:

@@ -32,6 +32,59 @@ export const ChannelThemeSchema = z.object({
     wordsPerChunkLong: z.number(),
     wordsPerChunkShort: z.number(),
   }),
+  motion: z
+    .object({
+      enabled: z.boolean().optional(),
+      filmGrain: z.number().optional(),
+      colorGrade: z.string().optional(),
+    })
+    .optional(),
+  ctas: z
+    .object({
+      enabled: z.boolean().optional(),
+      rules: z
+        .object({
+          noCtaBeforeSec: z.number().optional(),
+          midWindowPercent: z.tuple([z.number(), z.number()]).optional(),
+          maxCtasPerLongForm: z.number().optional(),
+          endReserveSec: z.number().optional(),
+        })
+        .optional(),
+      mid: z
+        .object({
+          durationSec: z.number().optional(),
+          items: z.array(z.string()).optional(),
+          spoken: z.string().optional(),
+        })
+        .optional(),
+      end: z
+        .object({
+          items: z.array(z.string()).optional(),
+          spoken: z.string().optional(),
+          shareLine: z.string().optional(),
+        })
+        .optional(),
+      shorts: z
+        .object({
+          bridge: z.boolean().optional(),
+          spoken: z.string().optional(),
+        })
+        .optional(),
+      style: z
+        .object({
+          accent: z.string().optional(),
+          secondary: z.string().optional(),
+          animation: z.string().optional(),
+        })
+        .optional(),
+      metadata: z
+        .object({
+          descriptionLine: z.string().optional(),
+          pinnedComment: z.string().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
   driveRootFolder: z.string(),
 });
 
@@ -64,7 +117,25 @@ export const VisualBeatSchema = z.object({
   startSec: z.number(),
   endSec: z.number(),
   anchorPhrase: z.string().optional(), // Exact transcript phrase this beat aligns to (-0.2s lead on punchlines)
-  type: z.enum(["broll", "stat_callout", "bar_chart", "comparison", "timeline"]),
+  type: z.enum(["broll", "stat_callout", "bar_chart", "comparison", "timeline", "cta"]),
+  variant: z.enum(["mid", "end", "bridge"]).optional(),
+  visualEngine: z.enum(["GOOGLE_FLOW", "STORYBLOCKS", "REMOTION_CARD"]).optional(),
+  flowPrompt: z.string().optional(),
+  storyblocksQuery: z.string().optional(),
+  motionPreset: z
+    .enum([
+      "push_in",
+      "pull_out",
+      "parallax",
+      "kinetic_text",
+      "callout",
+      "wipe_transition",
+      "zoom_through",
+      "cursor_zoom",
+    ])
+    .optional(),
+  sfxCue: z.string().optional(),
+  openLoopMarker: z.string().optional(),
   brollQuery: z.string().optional(),
   brollFile: z.string().optional(),
   kicker: z.string().optional(),
@@ -76,6 +147,14 @@ export const VisualBeatSchema = z.object({
   accent: z.enum(["primary", "secondary", "danger"]).optional(),
   chartData: z.array(ChartBarDatumSchema).optional(),
   timelineSteps: z.array(TimelineStepSchema).optional(),
+}).superRefine((beat, ctx) => {
+  if (beat.type === "stat_callout" && beat.motionPreset === "kinetic_text") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["motionPreset"],
+      message: `Beat "${beat.id}" cannot combine type "stat_callout" with motionPreset "kinetic_text" (duplicates the headline behind the card). Use type "broll" with "kinetic_text" or pick another motionPreset such as "push_in" or "callout".`,
+    });
+  }
 });
 
 export type VisualBeat = z.infer<typeof VisualBeatSchema>;
@@ -96,6 +175,15 @@ export const VideoTrackSchema = z.object({
   durationInSeconds: z.number(),
   hookText: z.string().optional(),
   bridgeCta: z.string().optional(),
+  audioMix: z
+    .object({
+      musicFile: z.string().optional(),
+      musicVolumeDb: z.number().optional(),
+      duckThreshold: z.number().optional(),
+      duckRatio: z.number().optional(),
+      transitionSfxFile: z.string().optional(),
+    })
+    .optional(),
   chapters: z.array(ChapterSchema).optional(),
   beats: z.array(VisualBeatSchema),
 });
@@ -103,7 +191,7 @@ export const VideoTrackSchema = z.object({
 export type VideoTrack = z.infer<typeof VideoTrackSchema>;
 
 export const ThumbnailVariantSchema = z.object({
-  variant: z.enum(["A", "B"]),
+  variant: z.enum(["A", "B", "C"]),
   headline: z.string(), // Max 3 bold words per brand-voice.md
   kicker: z.string().optional(),
   focalMetric: z.string().optional(),
@@ -122,12 +210,16 @@ export const EpisodeSpecSchema = z.object({
     title: z.string(),
     slug: z.string(),
     channelId: z.string().default("channel-1-default"),
+    niche: z
+      .enum(["ai-tech", "true-crime", "psychology", "documentaries", "geography"])
+      .optional(),
   }),
   longForm: VideoTrackSchema,
   shorts: z.tuple([VideoTrackSchema, VideoTrackSchema]),
   thumbnails: z.object({
     variantA: ThumbnailVariantSchema,
     variantB: ThumbnailVariantSchema,
+    variantC: ThumbnailVariantSchema.optional(),
   }),
 });
 

@@ -2,7 +2,9 @@ import React from "react";
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { ChannelTheme, VisualBeat } from "../types/episode";
 import { BRollLayer } from "./BRollLayer";
+import { CtaOverlay } from "./CtaOverlay";
 import { DataChartCard } from "./DataChartCard";
+import { Callout, FilmGrainOverlay, KineticText, MotionStageWrapper } from "./MotionPresets";
 import { StatCalloutCard } from "./StatCalloutCard";
 import { TimelineCard } from "./TimelineCard";
 
@@ -30,17 +32,37 @@ const SingleBeat: React.FC<{
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
 
-  const isOverlayCard = beat.type !== "broll";
+  const isOverlayCard = beat.type !== "broll" && beat.type !== "cta";
+  const motionEnabled = theme.motion?.enabled !== false;
 
   return (
     <AbsoluteFill style={{ opacity }}>
-      <BRollLayer
-        brollFile={beat.brollFile}
-        theme={theme}
-        accentColor={accentColor}
-        dimIntensity={isOverlayCard ? 0.72 : 0.36}
-        seed={index + 1}
-      />
+      <MotionStageWrapper
+        preset={beat.motionPreset}
+        enabled={motionEnabled}
+        colorGrade={theme.motion?.colorGrade}
+      >
+        <BRollLayer
+          brollFile={beat.brollFile}
+          theme={theme}
+          accentColor={accentColor}
+          dimIntensity={isOverlayCard ? 0.72 : 0.36}
+          seed={index + 1}
+        />
+      </MotionStageWrapper>
+
+      {beat.type === "broll" && beat.motionPreset === "kinetic_text" && beat.headline && (
+        <KineticText
+          text={beat.headline}
+          accentColor={accentColor}
+          fontFamily={theme.typography.displayFont}
+          isPortrait={isPortrait}
+        />
+      )}
+
+      {beat.motionPreset === "callout" && (
+        <Callout label={beat.kicker || beat.metricValue} accentColor={accentColor} />
+      )}
 
       {beat.type === "broll" && beat.headline && (
         <div
@@ -123,6 +145,17 @@ const SingleBeat: React.FC<{
           isPortrait={isPortrait}
         />
       )}
+
+      {beat.type === "cta" && (
+        <CtaOverlay
+          beat={beat}
+          theme={theme}
+          accentColor={accentColor}
+          isPortrait={isPortrait}
+        />
+      )}
+
+      {motionEnabled && <FilmGrainOverlay opacity={theme.motion?.filmGrain ?? 0.04} />}
     </AbsoluteFill>
   );
 };
