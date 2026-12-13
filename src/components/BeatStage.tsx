@@ -19,7 +19,8 @@ const SingleBeat: React.FC<{
   theme: ChannelTheme;
   isPortrait: boolean;
   index: number;
-}> = ({ beat, theme, isPortrait, index }) => {
+  offsetFrames: number;
+}> = ({ beat, theme, isPortrait, index, offsetFrames }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const accentColor = resolveAccent(theme, beat.accent);
@@ -34,6 +35,8 @@ const SingleBeat: React.FC<{
 
   const isOverlayCard = beat.type !== "broll" && beat.type !== "cta";
   const motionEnabled = theme.motion?.enabled !== false;
+  const isDataBeat =
+    beat.type === "bar_chart" || beat.type === "comparison" || beat.type === "timeline";
 
   return (
     <AbsoluteFill style={{ opacity }}>
@@ -47,7 +50,9 @@ const SingleBeat: React.FC<{
           theme={theme}
           accentColor={accentColor}
           dimIntensity={isOverlayCard ? 0.72 : 0.36}
-          seed={index + 1}
+          seed={index}
+          motif={isDataBeat ? "grid" : "soft"}
+          offsetFrames={offsetFrames}
         />
       </MotionStageWrapper>
 
@@ -187,7 +192,7 @@ export const BeatStage: React.FC<{
 
         return (
           <Sequence key={beat.id} from={from} durationInFrames={dur}>
-            <SingleBeat beat={beat} theme={theme} isPortrait={isPortrait} index={idx} />
+            <SingleBeat beat={beat} theme={theme} isPortrait={isPortrait} index={idx} offsetFrames={from} />
           </Sequence>
         );
       })}

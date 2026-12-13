@@ -4,6 +4,11 @@ All notable changes to the open-source **$0/month Standalone YouTube Production 
 
 ---
 
+## Unreleased
+
+- Scene backgrounds now follow the channel theme colors and vary per scene (standalone engine).
+- Card push-in capped at 4% so the chapter label and watermark are no longer cropped.
+
 ## v1.1.1 — First-Run Fixes (2026-12-11)
 
 ### What's new

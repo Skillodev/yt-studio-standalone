@@ -136,6 +136,7 @@ Use this skill whenever the user asks to produce a YouTube video/episode pack fo
   - **Long-Form (16:9):** Alternate every **3–4 seconds** between B-roll and dark graph-paper / frosted liquid-glass data cards (`stat_callout`, `bar_chart`, `timeline`). Give educational explanations a ~1s visual breathing beat every 7–8s of kinetic density.
   - **Companion Shorts (9:16):** Speech starts within `0.1s`; first visual cut lands at `0.6–1.0s` on the first charged word; average shot length `1.2–2.5s` (never >3.0s static); every item in a spoken list gets its own beat; keep labels below the top `130px` and above the bottom `340px` YouTube Shorts safe zone; cut cleanly at the final word with zero intro/outro fluff.
 - **Dark Graph-Paper & Liquid-Glass Cohesion:** Never place AI narration over B-roll of a real person talking directly to camera (breaks voice/lip immersion). Keep all captions in a consistent dark frosted box with a thin light edge (`rgba(125, 211, 252, 0.24)`) appearing **2 frames before** the first word of each chunk.
+- **Scene Backgrounds & Safe Margins:** Backgrounds come from the channel's `theme.json` colors: same base all episode, accent glow shifts per scene, clear grid on data scenes only. Never hardcode a background color. Card push-in stays at 4% or less so corner labels are never cropped.
 - **Audio Target:** Maintain consistent loudness near `-14 LUFS` (true peak `<= -1.5 dBTP`) and never fade out the last spoken word.
 
 ---
