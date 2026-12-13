@@ -10,7 +10,7 @@ Give Antigravity any topic (or ask it to discover a high-outlier topic), and it 
 5. **SEO Metadata Pack** (`episode/metadata.md` — titles, chapters, tags, pinned comment, Shorts bridge hooks)
 6. **Google Drive Delivery** into `YouTube Content Factory/YYYY-MM-DD - [Video Title]`
 
-## What's new in v1.1.0 
+## What's new in v1.1.0
 - **Quality & Review Gates:** Stage 1 Research Gate (`npm run research:check`), Stage 4 Video Reviewer QA gate (`npm run review`), CTA timing checks (`npm run cta:check`), Outlier QC scorecard (`npm run qc:report`), and Stage 7 post-publish learnings (`npm run learnings:check`).
 - **Real Motion, `--draft` Previews & Broadcast-Safe Audio:** Real Remotion animation for kinetic/CTA beats (`MOTION_RENDER=clips` default, `--draft` for quick stills previews), pre-render time estimates, standalone `.srt`, and two-pass `-14 LUFS` + `-3 dB` pre-AAC peak limiting.
 - **Google Flow (Optional, Automatic Fallback — Beta, Live Flow Generation Not Yet Verified):** `FLOW_ENABLED=auto` default (`false` / `true` available) with a one-time first-run notice saved locally in gitignored `.local/flow_consent.json` and automatic non-stalling fallback if unavailable (country, age 18+, daily credits, sign-in, or CAPTCHA).
@@ -108,6 +108,10 @@ cp episode/spec.example.json episode/spec.json
 ## Optional extras
 
 Ask your agent to "set up the studio". It will ask whether you want to connect a research tool (NexLev, vidIQ or similar), add an optional API key to `.env`, or skip. The studio works without either. Type keys into `.env` yourself, never into the chat.
+
+### Cut Shorts from a long video
+
+Turn parts of a finished 16:9 video into 9:16 Shorts with a title, large captions and a call to action. Copy `config/shorts.example.json` to `episode/shorts.json`, set the video, timestamps and time ranges, then run `node scripts/cut_shorts.mjs --config episode/shorts.json`. Or ask your agent to do it.
 
 ## Customizing Your Channel
 

@@ -16,10 +16,25 @@ import {
   type WordTimestamp,
 } from "./types/episode";
 
+// Every channels/<id>/theme.json is bundled, so new channels need no code change.
+declare const require: {
+  context(
+    directory: string,
+    useSubdirectories: boolean,
+    regExp: RegExp,
+  ): { keys(): string[]; (key: string): unknown };
+};
+const channelThemes = require.context("../channels", true, /theme\.json$/);
+
 const FPS = 30;
 
 const parsedSpec = EpisodeSpecSchema.parse(rawSpec);
-const baseTheme = ChannelThemeSchema.parse(defaultTheme);
+const themeKey = `./${parsedSpec.meta.channelId}/theme.json`;
+const hasChannelTheme = channelThemes.keys().includes(themeKey);
+if (!hasChannelTheme) {
+  console.warn(`[THEME] No theme for "${parsedSpec.meta.channelId}", using channel-1-default`);
+}
+const baseTheme = ChannelThemeSchema.parse(hasChannelTheme ? channelThemes(themeKey) : defaultTheme);
 const activeNichePreset = parsedSpec.meta.niche
   ? nichePresets.niches[parsedSpec.meta.niche]
   : undefined;

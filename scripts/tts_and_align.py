@@ -31,6 +31,13 @@ import edge_tts
 import numpy as np
 from faster_whisper import WhisperModel
 
+# Optional premium voice provider. Editions without this file use the free voice only.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "providers"))
+try:
+    import premium_voice
+except ImportError:
+    premium_voice = None
+
 
 def decode_audio_ffmpeg(audio_path: Path, sample_rate: int = 16000) -> np.ndarray:
     """Decode any audio file to 16kHz mono float32 PCM via ffmpeg (bypasses PyAV 19 metadata_errors bug)."""
@@ -253,8 +260,9 @@ def process_track(
     fallback_voice: str | None = "en-GB-RyanNeural",
     voice_provider: str = "edge-tts",
     trim_silence: bool = False,
+    premium_voice_id: str | None = None,
 ) -> dict[str, Any]:
-    cache_hash = hashlib.sha1(f"{voice_provider}|{voice}|{rate}|{pitch}|{trim_silence}|{text}".encode("utf-8")).hexdigest()[:12]
+    cache_hash = hashlib.sha1(f"{voice_provider}|{voice}|{rate}|{pitch}|{trim_silence}|{premium_voice_id}|{text}".encode("utf-8")).hexdigest()[:12]
     if out_audio.exists() and out_timestamps.exists():
         try:
             existing = json.loads(out_timestamps.read_text(encoding="utf-8"))
@@ -267,7 +275,21 @@ def process_track(
     boundary_words: list[dict[str, Any]] = []
     used_voice = voice
 
-    if voice_provider in ("manual", "storyblocks"):
+    premium_failed = False
+    premium_done = False
+    if premium_voice and premium_voice_id and voice_provider == "edge-tts" and model is not None:
+        try:
+            print(f"[TTS] Generating {out_audio} with {premium_voice.NAME}...")
+            premium_voice.synthesize(text, out_audio, premium_voice_id)
+            used_voice = f"{premium_voice.NAME}:{premium_voice_id}"
+            premium_done = True
+        except Exception as exc:
+            premium_failed = True
+            print(f"[WARN] {premium_voice.NAME} failed ({exc}); falling back to edge-tts ({voice}).")
+
+    if premium_done:
+        pass
+    elif voice_provider in ("manual", "storyblocks"):
         ext_dir = out_audio.parent / "voiceover_external"
         ext_candidate = ext_dir / out_audio.name
         if ext_candidate.exists():
@@ -320,7 +342,8 @@ def process_track(
             "words": boundary_words,
         }
 
-    alignment["cacheHash"] = cache_hash
+    # A fallback take is not cached, so the next run tries the premium voice again.
+    alignment["cacheHash"] = "" if premium_failed else cache_hash
     out_timestamps.parent.mkdir(parents=True, exist_ok=True)
     out_timestamps.write_text(json.dumps(alignment, indent=2), encoding="utf-8")
     print(
@@ -403,6 +426,9 @@ def main() -> int:
         channel_id = spec.get("meta", {}).get("channelId", "channel-1-default")
         default_voice, fallback_voice, rate, pitch = load_channel_voice(root_dir, channel_id)
         voice = args.voice or default_voice
+        premium_voice_id = None
+        if premium_voice and not args.voice:
+            premium_voice_id = premium_voice.load_voice(root_dir, channel_id)
 
         # Long-form track
         lf = spec["longForm"]
@@ -420,6 +446,7 @@ def main() -> int:
                 fallback_voice=fallback_voice,
                 voice_provider=args.voice_provider,
                 trim_silence=args.trim_silence,
+                premium_voice_id=premium_voice_id,
             )
             lf["durationInSeconds"] = res["durationInSeconds"]
 
@@ -439,6 +466,7 @@ def main() -> int:
                     fallback_voice=fallback_voice,
                     voice_provider=args.voice_provider,
                     trim_silence=args.trim_silence,
+                    premium_voice_id=premium_voice_id,
                 )
                 short["durationInSeconds"] = res["durationInSeconds"]
 
