@@ -10,7 +10,8 @@ import path from "node:path";
 import { resolveSpecPath } from "./resolve_spec.mjs";
 
 const ROOT = process.cwd();
-const { specPath } = resolveSpecPath("episode/spec.json", ROOT);
+const specArg = process.argv.indexOf("--spec");
+const { specPath } = resolveSpecPath(specArg >= 0 ? process.argv[specArg + 1] : "episode/spec.json", ROOT);
 const spec = JSON.parse(fs.readFileSync(specPath, "utf-8"));
 
 function normalize(w) {
@@ -112,4 +113,4 @@ for (const s of spec.shorts) {
 }
 
 fs.writeFileSync(specPath, JSON.stringify(spec, null, 2), "utf-8");
-console.log("\n[SYNC COMPLETE] Updated episode/spec.json with exact Whisper beat & chapter timestamps.");
+console.log(`\n[SYNC COMPLETE] Updated ${specPath} with exact Whisper beat & chapter timestamps.`);

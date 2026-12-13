@@ -34,3 +34,6 @@ Before writing scripts, hooks, or metadata, always read the active channel folde
 
 ## Privacy & Git Hygiene
 Never commit personal episode files, generated media, stock footage, or credentials. `.gitignore` strictly excludes `.env`, `.venv/`, `out/`, `public/audio/`, `public/broll/`, `public/assets/`, `public/timestamps/`, `raw_assets/*` (keeping `.gitkeep`), `episode/*` (whitelisting only `episode/spec.example.json`), `agensi_releases/`, `Claude outputs/`, `research_gate/`, and `tmp_review/`.
+
+## Production standards
+Read `docs/production-standards.md` before making or changing a video.

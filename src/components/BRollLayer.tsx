@@ -17,86 +17,84 @@ interface BRollLayerProps {
   accentColor: string;
   dimIntensity?: number; // 0.35 for pure broll, 0.72 behind data cards
   seed?: number;
+  motif?: BackgroundMotif;
+  offsetFrames?: number;
 }
 
 const IMAGE_EXT_REGEX = /\.(png|jpe?g|webp)$/i;
 
+export type BackgroundMotif = "grid" | "soft";
+
+// Glow anchor per scene (percent of frame). Scenes rotate through these.
+const GLOW_POSITIONS = [
+  { x: 50, y: 42 },
+  { x: 24, y: 30 },
+  { x: 76, y: 34 },
+  { x: 62, y: 70 },
+];
+
 /**
- * Dark Graph-Paper procedural background (inspired by herk-edit-kit's dark-graph-paper-template):
- * - Matte near-black technical paper (#030507 -> #071015)
- * - Dual-layer measured grid: fine cyan (24px) + major emerald (120px) + crosshair (+) intersections
- * - Smooth 8-second looping scanner light sweep (240 frames @ 30fps)
- * - Radial vignette (avoids full-screen linear gradient H.264 banding)
+ * One background system for every scene, built from the channel theme:
+ * - Base and depth: theme.colors.background / surface (identical across the episode)
+ * - Glow: tinted by the scene accent, position rotates per scene, drifts slowly
+ * - Grid: clear on data scenes ("grid"), barely visible elsewhere ("soft")
+ * `offsetFrames` is the scene start, so the drift carries on across cuts.
  */
-const DarkGraphPaperCanvas: React.FC<{
+const SceneBackground: React.FC<{
+  theme: ChannelTheme;
   accentColor: string;
   seed: number;
-}> = ({ accentColor, seed }) => {
+  motif: BackgroundMotif;
+  offsetFrames: number;
+}> = ({ theme, accentColor, seed, motif, offsetFrames }) => {
   const frame = useCurrentFrame();
-  const { width, height, fps } = useVideoConfig();
+  const { width, fps } = useVideoConfig();
+  const { background, surface, border } = theme.colors;
 
-  const cycleFrames = fps * 8;
-  const phase = ((frame + seed * 37) % cycleFrames) / cycleFrames;
-  const scannerX = interpolate(phase, [0, 1], [-0.3 * width, 1.3 * width]);
-  const driftY = interpolate(phase, [0, 1], [0, 24]);
-  const breathe = 0.08 + 0.04 * Math.sin(phase * Math.PI * 2);
+  const t = (frame + offsetFrames) / fps;
+  const glow = GLOW_POSITIONS[seed % GLOW_POSITIONS.length];
+  const glowX = glow.x + 4 * Math.sin((t * Math.PI * 2) / 24);
+  const glowY = glow.y + 3 * Math.cos((t * Math.PI * 2) / 30);
+  const drift = (t * 6) % 120;
+  const gridOpacity = motif === "grid" ? 0.55 : 0.18;
+  const fade = "radial-gradient(ellipse at center, black 30%, transparent 85%)";
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#030507", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: background, overflow: "hidden" }}>
       <AbsoluteFill
         style={{
-          background:
-            "radial-gradient(ellipse 80% 70% at 50% 45%, #071015 0%, #030507 100%)",
+          background: `radial-gradient(ellipse 80% 70% at 50% 45%, ${surface} 0%, ${background} 100%)`,
         }}
       />
-
-      {/* Cached CSS tiled graph paper: fine cyan (24px) + major emerald (120px) */}
       <AbsoluteFill
         style={{
+          opacity: gridOpacity,
           backgroundImage: [
-            "linear-gradient(to right, rgba(103, 232, 249, 0.08) 1px, transparent 1px)",
-            "linear-gradient(to bottom, rgba(103, 232, 249, 0.08) 1px, transparent 1px)",
-            "linear-gradient(to right, rgba(110, 231, 183, 0.14) 1px, transparent 1px)",
-            "linear-gradient(to bottom, rgba(110, 231, 183, 0.14) 1px, transparent 1px)",
+            `linear-gradient(to right, ${border} 1px, transparent 1px)`,
+            `linear-gradient(to bottom, ${border} 1px, transparent 1px)`,
           ].join(", "),
-          backgroundSize: "24px 24px, 24px 24px, 120px 120px, 120px 120px",
-          backgroundPosition: `0px ${driftY}px, 0px ${driftY}px, 0px ${driftY}px, 0px ${driftY}px`,
-          pointerEvents: "none",
+          backgroundSize: "120px 120px",
+          backgroundPosition: `0px ${drift}px`,
+          maskImage: fade,
+          WebkitMaskImage: fade,
         }}
       />
-
       <div
         style={{
           position: "absolute",
-          top: -height * 0.15,
-          bottom: -height * 0.15,
-          left: scannerX - width * 0.24,
-          width: width * 0.48,
-          background:
-            "radial-gradient(ellipse at center, rgba(125, 211, 252, 0.12) 0%, rgba(125, 211, 252, 0.04) 40%, rgba(3, 5, 7, 0) 72%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      <div
-        style={{
-          position: "absolute",
-          width: width * 0.78,
-          height: width * 0.78,
-          left: width * 0.11,
-          top: height * 0.05,
+          width: width * 0.8,
+          height: width * 0.8,
+          left: `${glowX}%`,
+          top: `${glowY}%`,
+          transform: "translate(-50%, -50%)",
           borderRadius: "9999px",
-          background: `radial-gradient(circle, ${accentColor} 0%, rgba(3, 5, 7, 0) 64%)`,
-          opacity: breathe,
-          pointerEvents: "none",
+          background: `radial-gradient(circle, ${accentColor} 0%, transparent 62%)`,
+          opacity: 0.14,
         }}
       />
-
       <AbsoluteFill
         style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(3, 5, 7, 0) 38%, rgba(3, 5, 7, 0.88) 98%)",
-          pointerEvents: "none",
+          background: `radial-gradient(ellipse at center, transparent 45%, ${background} 100%)`,
         }}
       />
     </AbsoluteFill>
@@ -109,10 +107,13 @@ const DarkGraphPaperCanvas: React.FC<{
  */
 const FramedProofCapture: React.FC<{
   src: string;
+  theme: ChannelTheme;
   accentColor: string;
   seed: number;
+  motif: BackgroundMotif;
+  offsetFrames: number;
   dimIntensity: number;
-}> = ({ src, accentColor, seed, dimIntensity }) => {
+}> = ({ src, theme, accentColor, seed, motif, offsetFrames, dimIntensity }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames, width, height } = useVideoConfig();
   const isPortrait = height > width;
@@ -130,7 +131,9 @@ const FramedProofCapture: React.FC<{
     extrapolateRight: "clamp",
   });
 
-  const label = src.includes("github")
+  const label = src.includes("checklist")
+    ? "party-checklist.html"
+    : src.includes("github")
     ? "github.com/Skillodev/yt-studio-standalone"
     : src.includes("remotion")
       ? "localhost:3000 — Remotion Studio Live Timeline"
@@ -140,7 +143,13 @@ const FramedProofCapture: React.FC<{
 
   return (
     <AbsoluteFill>
-      <DarkGraphPaperCanvas accentColor={accentColor} seed={seed} />
+      <SceneBackground
+        theme={theme}
+        accentColor={accentColor}
+        seed={seed}
+        motif={motif}
+        offsetFrames={offsetFrames}
+      />
       <div
         style={{
           position: "absolute",
@@ -234,6 +243,8 @@ export const BRollLayer: React.FC<BRollLayerProps> = ({
   accentColor,
   dimIntensity = 0.5,
   seed = 1,
+  motif = "soft",
+  offsetFrames = 0,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -249,6 +260,9 @@ export const BRollLayer: React.FC<BRollLayerProps> = ({
     return (
       <FramedProofCapture
         src={brollFile!}
+        theme={theme}
+        motif={motif}
+        offsetFrames={offsetFrames}
         accentColor={accentColor || theme.colors.accentPrimary}
         seed={seed}
         dimIntensity={dimIntensity}
@@ -278,7 +292,13 @@ export const BRollLayer: React.FC<BRollLayerProps> = ({
           />
         </>
       ) : (
-        <DarkGraphPaperCanvas accentColor={accentColor || theme.colors.accentPrimary} seed={seed} />
+        <SceneBackground
+          theme={theme}
+          accentColor={accentColor || theme.colors.accentPrimary}
+          seed={seed}
+          motif={motif}
+          offsetFrames={offsetFrames}
+        />
       )}
     </AbsoluteFill>
   );

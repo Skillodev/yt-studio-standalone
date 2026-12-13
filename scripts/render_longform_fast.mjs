@@ -115,7 +115,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   for (let i = 0; i < words.length; i += wordsPerChunk) {
     const chunk = words.slice(i, i + wordsPerChunk);
     const startSec = Math.max(0, chunk[0].start - 0.067);
-    const endSec = chunk[chunk.length - 1].end + 0.12;
+    // Never let one caption run into the next, or two lines stack on screen.
+    const next = words[i + wordsPerChunk];
+    const tail = chunk[chunk.length - 1].end + 0.12;
+    const endSec = next ? Math.min(tail, Math.max(startSec + 0.1, next.start - 0.067)) : tail;
     let cursor = startSec;
     const parts = [];
     for (const w of chunk) {
@@ -438,7 +441,7 @@ function main() {
 
       const totalFrames = Math.max(30, Math.round(dur * fps));
       const vf = motionEnabled
-        ? `scale=2112:1188:flags=lanczos,zoompan=z='min(1.0+0.0012*on,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1920x1080:fps=30,format=yuv420p`
+        ? `scale=2112:1188:flags=lanczos,zoompan=z='1+0.04*on/${totalFrames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1920x1080:fps=30,format=yuv420p`
         : "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p";
 
       run(
