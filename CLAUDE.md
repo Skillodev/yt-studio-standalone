@@ -4,6 +4,14 @@ This repository is a **$0/month, local-first YouTube Production Studio** built f
 
 > Keep `CLAUDE.md` and `AGENTS.md` in sync so both Claude Code and Google Antigravity follow the exact same rules.
 
+## First-time setup (ask once)
+When someone sets up this studio, or first asks for niche research, ask in plain English which they want:
+1. **Connect a research tool** (NexLev, vidIQ or similar) as a connector in their AI app.
+2. **Add an optional API key** to `.env`, such as `PEXELS_API_KEY` for stock footage.
+3. **Skip.** The studio works without either.
+
+The user types keys into `.env` themselves. Never ask for a key in chat, and never print `.env` values.
+
 ## Primary Production Workflow
 Read and follow [`.agents/skills/produce-youtube-pack/SKILL.md`](.agents/skills/produce-youtube-pack/SKILL.md) whenever asked to research, script, render, or deliver a YouTube episode pack.
 

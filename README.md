@@ -105,6 +105,10 @@ cp episode/spec.example.json episode/spec.json
 
 ---
 
+## Optional extras
+
+Ask your agent to "set up the studio". It will ask whether you want to connect a research tool (NexLev, vidIQ or similar), add an optional API key to `.env`, or skip. The studio works without either. Type keys into `.env` yourself, never into the chat.
+
 ## Customizing Your Channel
 
 Multi-channel support lives under `channels/`. To create your own channel brand:
