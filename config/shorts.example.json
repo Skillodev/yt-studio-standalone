@@ -1,0 +1,15 @@
+{
+  "video": "out/long.mp4",
+  "timestamps": "public/timestamps/long.json",
+  "outDir": "out/shorts",
+  "cta": "FULL VIDEO ON THE CHANNEL",
+  "cropBottom": 0.14,
+  "shorts": [
+    {
+      "name": "short_1",
+      "title": ["ONE SENTENCE.", "YOUR OWN VIDEO STUDIO."],
+      "parts": [[0, 7.5], [30, 45]],
+      "zoom": [{ "from": 13, "to": 23, "x": 0.23, "y": 0.11, "w": 0.55, "h": 0.69 }]
+    }
+  ]
+}

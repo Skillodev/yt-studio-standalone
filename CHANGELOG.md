@@ -4,8 +4,12 @@ All notable changes to the open-source **$0/month Standalone YouTube Production 
 
 ---
 
-## Unreleased
+## v1.2.0 — Shorts cutter and monetization check (2026-12-13)
 
+- New `scripts/cut_shorts.mjs`: cut 9:16 Shorts from a finished long video, with title, captions, zoom areas and a call to action.
+- Research stage now checks whether outlier channels are monetized, when a research tool can tell.
+- Optional hook for an add-on voice provider. The free voice is unchanged.
+- First-time setup asks whether to connect a research tool, add a key, or skip.
 - Scene backgrounds now follow the channel theme colors and vary per scene (standalone engine).
 - Card push-in capped at 4% so the chapter label and watermark are no longer cropped.
 

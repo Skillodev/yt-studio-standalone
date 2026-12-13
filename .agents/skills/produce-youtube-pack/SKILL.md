@@ -20,6 +20,7 @@ Use this skill whenever the user asks to produce a YouTube video/episode pack fo
 2. **Save `episode/research_benchmark.md`** using `templates/research_benchmark.template.md`. It MUST contain:
    - **Metadata header:** `Tools used` and `Data confidence` (measured vs. estimated).
    - **Top 10 Outlier Channels:** rank, channel, URL, subscribers, total views, top video views, outlier ratio, upload cadence, format, est. RPM / monetization (`est.`), top regions (`est.`), why it outperformed, source.
+   - **Monetization check:** high views do not mean a channel earns. Check each shortlisted outlier with a connected tool (for example NexLev's monetization check) and record `yes`, `no` or `unknown`. Build the Adoption Plan on monetized channels first. If no tool can check it, write `n/a (no monetization tool connected)` and tell the user.
    - **Patterns** the outliers share.
    - **Adoption Plan (A1–A13):** title, thumbnail, hook, script structure, pacing, chapters, description, tags, pinned comment, shorts, upload timing, region targeting, and CTAs — what we adopt, which ranked channels inspired it, which stage(s) use it, and our original twist.
    - **Honesty Rule:** Never invent a number. Use `n/a (reason)`. RPM, revenue, and monetization status are estimates and must explicitly say `est.`.
@@ -140,6 +141,9 @@ Use this skill whenever the user asks to produce a YouTube video/episode pack fo
 - **Audio Target:** Maintain consistent loudness near `-14 LUFS` (true peak `<= -1.5 dBTP`) and never fade out the last spoken word.
 
 ---
+
+### Optional: Shorts cut from the finished long video
+When the user wants Shorts taken from the long video (for example a screen walkthrough), copy `config/shorts.example.json` to `episode/shorts.json`, choose the time ranges from the word timestamps, add zoom areas where on-screen text would be too small on a phone, and run `node scripts/cut_shorts.mjs --config episode/shorts.json`. Check sample frames before delivering, and never show keys or private details.
 
 ## Stage 4: Hybrid A/B Thumbnails & Local Remotion Rendering
 1. **Hybrid Hero Visuals (Option A):**
