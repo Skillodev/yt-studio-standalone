@@ -7,6 +7,17 @@ description: End-to-end standalone YouTube Production Studio workflow (Zero n8n 
 
 Use this skill whenever the user asks to produce a YouTube video/episode pack for a topic (or asks to discover an outlier topic and produce a pack) inside `yt-studio-standalone`.
 
+## Before you start
+This skill needs your own computer (Node.js, Python, FFmpeg), internet access for setup, and the free companion studio: https://github.com/Skillodev/yt-studio-standalone
+
+### If setup cannot run (sandbox, no network, or installs fail)
+Do not stop the whole run and do not claim anything was rendered. Say in plain words what failed, then deliver what needs no installs, in the chat:
+1. Outlier research with sources (only what your available tools can read; mark everything else `n/a`).
+2. The long-form script and two Short scripts.
+3. Five title options, description, tags and pinned comment.
+4. Two thumbnail briefs.
+State that voiceover, rendering, the QA review and Drive delivery were skipped, and give the setup commands to run later on a computer.
+
 ## Prerequisites & Channel Context
 1. Read `channels/<channelId>/brand-voice.md`, `channels/<channelId>/theme.json` (default: `channel-1-default`), and `config/niche_presets.json` (select `meta.niche`: `ai-tech` | `true-crime` | `psychology` | `documentaries` | `geography`) before writing a single word of script or metadata.
 2. All stages run **100% locally**—never use n8n or external automation servers, and never connect directly to YouTube.
