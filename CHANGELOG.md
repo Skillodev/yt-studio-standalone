@@ -4,6 +4,11 @@ All notable changes to the open-source **$0/month Standalone YouTube Production 
 
 ---
 
+## v1.2.1 — Clearer requirements (2026-12-14)
+
+- The skill now states what it needs up front: your own computer, internet for setup and this studio.
+- If setup cannot run (sandbox or no network), the skill still delivers research, scripts, titles and thumbnail briefs, and says what was skipped.
+
 ## v1.2.0 — Shorts cutter and monetization check (2026-12-13)
 
 - New `scripts/cut_shorts.mjs`: cut 9:16 Shorts from a finished long video, with title, captions, zoom areas and a call to action.
